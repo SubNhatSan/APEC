@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { model } = require('../db/collection');
 
 const UserSchema = new mongoose.Schema({
     username: { type: String, required: true, unique: true },
@@ -33,4 +34,4 @@ const UserSchema = new mongoose.Schema({
     savedSets: { type: [String], default: []}
 }, { timestamps: true });
 
-module.exports = mongoose.model('User', UserSchema);
+module.exports = model('User', UserSchema);

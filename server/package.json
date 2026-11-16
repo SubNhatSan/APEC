@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test tests/*.test.js",
     "start": "node index.js",
+    "seed:catalog": "node seed.js",
     "server": "nodemon index.js",
     "client": "npm start --prefix ../client",
     "dev": "concurrently \"npm run server\" \"npm run client\""
@@ -25,10 +26,12 @@
     "mongoose": "^9.1.5",
     "nodemailer": "^10.0.14",
     "pdfkit": "^0.19.1",
+    "pg": "^8.16.3",
     "qrcode": "^1.5.4",
     "socket.io": "^4.8.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.5.12",
     "concurrently": "^10.0.3",
     "nodemon": "^3.1.11"
   }

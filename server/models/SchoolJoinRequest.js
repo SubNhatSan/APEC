@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { model } = require('../db/collection');
 
 const SchoolJoinRequestSchema = new mongoose.Schema({
     school: { type: mongoose.Schema.Types.ObjectId, ref: 'School', required: true },
@@ -11,4 +12,4 @@ const SchoolJoinRequestSchema = new mongoose.Schema({
     reviewedAt: { type: Date, default: null }
 }, { timestamps: true });
 
-module.exports = mongoose.model('SchoolJoinRequest', SchoolJoinRequestSchema);
+module.exports = model('SchoolJoinRequest', SchoolJoinRequestSchema);

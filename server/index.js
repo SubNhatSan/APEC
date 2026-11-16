@@ -1,5 +1,5 @@
 const express = require('express');
-const mongoose = require('mongoose');
+const database = require('./db/postgres');
 const cors = require('cors');
 const http = require('http');
 const fs = require('fs');
@@ -16,8 +16,8 @@ const frontendOrigins = (process.env.FRONTEND_ORIGINS || (production ? '' : 'htt
     .split(',').map(origin => origin.trim()).filter(Boolean);
 
 const jwtSecret = process.env.JWT_SECRET;
-if (!jwtSecret?.trim() || !process.env.MONGO_URI) {
-    throw new Error('Set JWT_SECRET and MONGO_URI before starting the server.');
+if (!jwtSecret?.trim() || !process.env.DATABASE_URL) {
+    throw new Error('Set JWT_SECRET and DATABASE_URL before starting the server.');
 }
 if (production && (jwtSecret.length < 32 || jwtSecret === 'replace_with_a_long_random_secret' || frontendOrigins.length === 0)) {
     throw new Error('Production requires FRONTEND_ORIGINS and a distinct random JWT_SECRET of at least 32 characters.');
@@ -74,29 +74,22 @@ app.use('/api/reports', reportRoute);
 
 let initialized = false;
 
-// 4. Kết nối Database MongoDB
-mongoose.connect(process.env.MONGO_URI)
-    .then(async () => {
-        console.log('✅ Đã kết nối MongoDB thành công!');
-        console.log("🏠 Địa chỉ máy chủ DB:", mongoose.connection.host);
-        console.log("📂 Tên Database đang dùng:", mongoose.connection.name);
-        try {
-            const { seedDefaultAndWeeklySets } = require('./seedData');
-            await seedDefaultAndWeeklySets();
-            initialized = true;
-        } catch (seedErr) {
-            console.error('Lỗi khởi tạo seedData:', seedErr.message);
-            process.exit(1);
-        }
-    })
-    .catch(err => {
-        console.error('Lỗi kết nối MongoDB:', err.message);
-        process.exit(1);
-    });
+database.initialize().then(() => {
+    initialized = true;
+    console.log('✅ PostgreSQL sẵn sàng.');
+}).catch(err => {
+    console.error('Không thể khởi tạo PostgreSQL:', err.message);
+    process.exit(1);
+});
 
-app.get('/healthz', (_req, res) => {
-    const ready = initialized && mongoose.connection.readyState === 1;
-    res.status(ready ? 200 : 503).json({ status: ready ? 'ok' : 'unavailable' });
+app.get('/healthz', async (_req, res) => {
+    try {
+        if (!initialized) return res.status(503).json({ status: 'unavailable' });
+        await database.query('SELECT 1 FROM easylearn.documents LIMIT 1');
+        return res.json({ status: 'ok' });
+    } catch (_) {
+        return res.status(503).json({ status: 'unavailable' });
+    }
 });
 
 app.get('/', (req, res) => {

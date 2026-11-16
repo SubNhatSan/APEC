@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { model } = require('../db/collection');
 const crypto = require('crypto');
 
 const TeacherClassSchema = new mongoose.Schema({
@@ -71,4 +72,4 @@ TeacherClassSchema.pre('validate', async function () {
 
 TeacherClassSchema.index({ school: 1, createdAt: -1 });
 
-module.exports = mongoose.model('TeacherClass', TeacherClassSchema);
+module.exports = model('TeacherClass', TeacherClassSchema);

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { model } = require('../db/collection');
 
 const ReportSchema = new mongoose.Schema({
     targetType: { 
@@ -65,5 +66,5 @@ const ReportSchema = new mongoose.Schema({
     }
 }, { timestamps: true });
 
-module.exports = mongoose.model('Report', ReportSchema);
+module.exports = model('Report', ReportSchema);
 

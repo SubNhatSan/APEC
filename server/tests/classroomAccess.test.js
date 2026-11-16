@@ -45,7 +45,7 @@ function harness({ role = 'teacher', owner = teacherId, assistants = [], exists 
     express.json = express.urlencoded = () => () => {};
     vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8'), {
         __dirname: path.join(__dirname, '..'), console: { log() {}, error() {} },
-        process: { env: { JWT_SECRET: secret, MONGO_URI: 'mongodb://test' }, on() {} }, setTimeout: fakeTimeout, clearTimeout: fakeClear,
+        process: { env: { JWT_SECRET: secret, DATABASE_URL: 'postgresql://test' }, on() {} }, setTimeout: fakeTimeout, clearTimeout: fakeClear,
         require(name) {
             if (name === './classroomAccess') return access;
             if (name === './roomSession') return roomModule.exports;
@@ -53,7 +53,7 @@ function harness({ role = 'teacher', owner = teacherId, assistants = [], exists 
             if (name === './models/QuestionSet') return { findById: async () => ({ _id: setId, questions: ['q1'] }) };
             if (name === './models/Question') return { find: async () => [{ _id: 'q1', questionText: 'Room question' }] };
             if (name === 'express') return express;
-            if (name === 'mongoose') return { ...mongoose, connect: () => new Promise(() => {}) };
+            if (name === './db/postgres') return { initialize: () => new Promise(() => {}) };
             if (name === 'cors') return () => () => {};
             if (name === 'http') return { createServer: () => ({ listen() {} }) };
             if (name === 'socket.io') return { Server: function () { return io; } };

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { model } = require('../db/collection');
 
 const SharedQuestionSetSchema = new mongoose.Schema({
     questionSet: { type: mongoose.Schema.Types.ObjectId, ref: 'QuestionSet', required: true },
@@ -22,4 +23,4 @@ const SchoolSchema = new mongoose.Schema({
 
 SchoolSchema.index({ createdAt: -1, _id: -1 });
 
-module.exports = mongoose.model('School', SchoolSchema);
+module.exports = model('School', SchoolSchema);

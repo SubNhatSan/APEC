@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { model } = require('../db/collection');
 
 const QuestionSetSchema = new mongoose.Schema({
     title: { type: String, required: true }, 
@@ -22,4 +23,4 @@ const QuestionSetSchema = new mongoose.Schema({
     isReported: { type: Boolean, default: false }         // Đánh dấu có báo cáo vi phạm cần duyệt
 }, { timestamps: true });
 
-module.exports = mongoose.model('QuestionSet', QuestionSetSchema);
+module.exports = model('QuestionSet', QuestionSetSchema);

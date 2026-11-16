@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { model } = require('../db/collection');
 
 const CommunityPostSchema = new mongoose.Schema({
     school: { type: mongoose.Schema.Types.ObjectId, ref: 'School', required: true },
@@ -7,4 +8,4 @@ const CommunityPostSchema = new mongoose.Schema({
     type: { type: String, enum: ['announcement'], default: 'announcement' }
 }, { timestamps: true });
 
-module.exports = mongoose.model('CommunityPost', CommunityPostSchema);
+module.exports = model('CommunityPost', CommunityPostSchema);

@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { model } = require('../db/collection');
 
 const PasswordResetOTPSchema = new mongoose.Schema({
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -14,4 +15,4 @@ const PasswordResetOTPSchema = new mongoose.Schema({
 PasswordResetOTPSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 PasswordResetOTPSchema.index({ userId: 1, email: 1 });
 
-module.exports = mongoose.model('PasswordResetOTP', PasswordResetOTPSchema);
+module.exports = model('PasswordResetOTP', PasswordResetOTPSchema);

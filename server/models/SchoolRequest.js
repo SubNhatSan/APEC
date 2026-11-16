@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { model } = require('../db/collection');
 
 const SchoolRequestSchema = new mongoose.Schema({
     requestedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -20,4 +21,4 @@ const SchoolRequestSchema = new mongoose.Schema({
     school: { type: mongoose.Schema.Types.ObjectId, ref: 'School', default: null }
 }, { timestamps: true });
 
-module.exports = mongoose.model('SchoolRequest', SchoolRequestSchema);
+module.exports = model('SchoolRequest', SchoolRequestSchema);

@@ -1,5 +1,6 @@
 const router = require('express').Router();
 const mongoose = require('mongoose');
+const database = require('../db/postgres');
 const School = require('../models/School');
 const SchoolMember = require('../models/SchoolMember');
 const CommunityPost = require('../models/CommunityPost');
@@ -9,6 +10,21 @@ const QuestionSet = require('../models/QuestionSet');
 const { verifyAdmin } = require('../verifyToken');
 
 router.use(verifyAdmin);
+
+async function countSchoolMembers(schoolIds) {
+    const { rows } = await database.query(`
+        SELECT membership.data->>'school' AS _id,
+               count(*)::int AS "totalMembers",
+               (count(*) FILTER (WHERE account.data->>'role' = 'user'))::int AS students,
+               (count(*) FILTER (WHERE account.data->>'role' = 'teacher'))::int AS teachers
+        FROM easylearn.documents AS membership
+        JOIN easylearn.documents AS account ON account.collection = 'users'
+            AND account.id = membership.data->>'user'
+        WHERE membership.collection = 'schoolmembers' AND membership.data->>'school' = ANY($1::text[])
+        GROUP BY membership.data->>'school'
+    `, [schoolIds.map(String)]);
+    return rows;
+}
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -49,26 +65,7 @@ router.get('/schools', async (req, res) => {
 
         const schoolIds = schools.map((school) => school._id);
         const [memberCounts, managers] = await Promise.all([
-            SchoolMember.aggregate([
-                { $match: { school: { $in: schoolIds } } },
-                {
-                    $lookup: {
-                        from: 'users',
-                        localField: 'user',
-                        foreignField: '_id',
-                        as: 'user'
-                    }
-                },
-                { $unwind: '$user' },
-                {
-                    $group: {
-                        _id: '$school',
-                        totalMembers: { $sum: 1 },
-                        students: { $sum: { $cond: [{ $eq: ['$user.role', 'user'] }, 1, 0] } },
-                        teachers: { $sum: { $cond: [{ $eq: ['$user.role', 'teacher'] }, 1, 0] } }
-                    }
-                }
-            ]),
+            countSchoolMembers(schoolIds),
             SchoolMember.find({ school: { $in: schoolIds }, communityRole: 'community_manager' })
                 .select('school fullName user')
                 .populate('user', 'username fullName')
@@ -134,26 +131,7 @@ router.get('/schools/:schoolId', async (req, res) => {
                 select: 'title description questions owner',
                 populate: { path: 'owner', select: 'username' }
             }),
-            SchoolMember.aggregate([
-                { $match: { school: schoolId } },
-                {
-                    $lookup: {
-                        from: 'users',
-                        localField: 'user',
-                        foreignField: '_id',
-                        as: 'user'
-                    }
-                },
-                { $unwind: '$user' },
-                {
-                    $group: {
-                        _id: null,
-                        members: { $sum: 1 },
-                        students: { $sum: { $cond: [{ $eq: ['$user.role', 'user'] }, 1, 0] } },
-                        teachers: { $sum: { $cond: [{ $eq: ['$user.role', 'teacher'] }, 1, 0] } }
-                    }
-                }
-            ]),
+            countSchoolMembers([schoolId]),
             SchoolMember.find({ school: schoolId })
                 .populate('user', 'username fullName role')
                 .sort({ createdAt: -1 })
@@ -173,7 +151,8 @@ router.get('/schools/:schoolId', async (req, res) => {
         ]);
         if (!school) return res.status(404).json('Không tìm thấy School Community!');
 
-        const stats = memberStats[0] || { members: 0, students: 0, teachers: 0 };
+        const counts = memberStats[0];
+        const stats = { members: counts?.totalMembers || 0, students: counts?.students || 0, teachers: counts?.teachers || 0 };
         const managerMembership = await SchoolMember.findOne({
             school: schoolId,
             communityRole: 'community_manager'

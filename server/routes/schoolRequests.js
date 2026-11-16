@@ -20,7 +20,7 @@ router.post('/', verifyToken, async (req, res) => {
 
     try {
         const existingSchool = await School.findOne({
-            $or: [{ normalizedSchoolName }, { normalizedAbbreviation }]
+            $or: [{ normalizedName: normalizedSchoolName }, { normalizedAbbreviation }]
         });
         if (existingSchool) return res.status(409).json('Trường hoặc tên viết tắt này đã có community!');
 
@@ -124,7 +124,7 @@ router.patch('/:requestId/review', verifyAdmin, async (req, res) => {
         const requester = await User.findById(request.requestedBy).select('username fullName role');
         res.status(200).json({ request, school, manager: requester });
     } catch (err) {
-        if (err.code === 11000) return res.status(409).json('Trường hoặc tên viết tắt này đã được tạo!');
+        if (err.code === '23505') return res.status(409).json('Trường hoặc tên viết tắt này đã được tạo!');
         res.status(500).json('Không thể duyệt yêu cầu tạo trường!');
     }
 });

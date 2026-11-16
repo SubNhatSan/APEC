@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { model } = require('../db/collection');
 
 const SchoolMemberSchema = new mongoose.Schema({
     school: { type: mongoose.Schema.Types.ObjectId, ref: 'School', required: true },
@@ -13,4 +14,4 @@ SchoolMemberSchema.index({ school: 1, user: 1 }, { unique: true });
 SchoolMemberSchema.index({ school: 1, createdAt: -1 });
 SchoolMemberSchema.index({ school: 1, communityRole: 1, createdAt: 1 });
 
-module.exports = mongoose.model('SchoolMember', SchoolMemberSchema);
+module.exports = model('SchoolMember', SchoolMemberSchema);

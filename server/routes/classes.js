@@ -2,6 +2,7 @@ const router = require('express').Router();
 const mongoose = require('mongoose');
 const crypto = require('crypto');
 const TeacherClass = require('../models/TeacherClass');
+const User = require('../models/User');
 const QuestionSet = require('../models/QuestionSet');
 const SchoolMember = require('../models/SchoolMember');
 const { verifyToken } = require('../verifyToken');
@@ -267,50 +268,23 @@ router.get('/:id/members', requirePrimaryTeacher, async (req, res) => {
         ? req.query.search.trim().slice(0, 80)
         : '';
     const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const userFilter = escapedSearch
-        ? { $or: [
-            { 'user.username': { $regex: `^${escapedSearch}`, $options: 'i' } },
-            { 'user.fullName': { $regex: `^${escapedSearch}`, $options: 'i' } }
-        ] }
-        : null;
-
     try {
-        const pipeline = [
-            { $match: { _id: new mongoose.Types.ObjectId(req.params.id) } },
-            { $project: { memberIds: `$${memberRole}` } },
-            { $unwind: '$memberIds' },
-            {
-                $lookup: {
-                    from: 'users',
-                    localField: 'memberIds',
-                    foreignField: '_id',
-                    as: 'user'
-                }
-            },
-            { $unwind: '$user' },
-            ...(userFilter ? [{ $match: userFilter }] : []),
-            {
-                $facet: {
-                    data: [
-                        { $sort: { 'user.fullName': 1, 'user.username': 1, 'user._id': 1 } },
-                        { $skip: (page - 1) * limit },
-                        { $limit: limit },
-                        {
-                            $project: {
-                                _id: '$user._id',
-                                username: '$user.username',
-                                fullName: '$user.fullName'
-                            }
-                        }
-                    ],
-                    metadata: [{ $count: 'totalItems' }]
-                }
-            }
-        ];
-        const [result] = await TeacherClass.aggregate(pipeline);
-        const totalItems = result?.metadata[0]?.totalItems || 0;
+        const classDoc = await TeacherClass.findById(req.params.id).select(memberRole);
+        const filter = { _id: { $in: classDoc?.[memberRole] || [] } };
+        if (escapedSearch) {
+            filter.$or = [
+                { username: { $regex: `^${escapedSearch}`, $options: 'i' } },
+                { fullName: { $regex: `^${escapedSearch}`, $options: 'i' } }
+            ];
+        }
+        const [data, totalItems] = await Promise.all([
+            User.find(filter).select('username fullName')
+                .sort({ fullName: 1, username: 1, _id: 1 })
+                .skip((page - 1) * limit).limit(limit),
+            User.countDocuments(filter)
+        ]);
         res.status(200).json({
-            data: result?.data || [],
+            data,
             pagination: {
                 page,
                 limit,
@@ -440,7 +414,7 @@ router.post('/:id/scores', async (req, res) => {
         const isClassStudent = classDoc.students.some(member => String(member) === req.user.id);
         if (!isClassTeacher && !isClassStudent) return res.status(403).json('Bạn không phải là thành viên của lớp học này!');
 
-        const userDoc = await require('../models/User').findById(req.user.id);
+        const userDoc = await User.findById(req.user.id);
         if (!userDoc) return res.status(401).json('Phiên đăng nhập không hợp lệ!');
 
         const cleanName = userDoc.username;

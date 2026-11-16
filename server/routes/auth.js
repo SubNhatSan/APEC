@@ -191,7 +191,7 @@ router.post('/login', async (req, res) => {
             { expiresIn: "30d" }
         );
 
-        const { password, ...others } = user._doc;
+        const { password: passwordHash, ...others } = user._doc;
         const sessionData = { ...others, accessToken };
         console.log('[Auth] Đăng nhập thành công trên web:', sessionData.username);
         res.status(200).json(sessionData);

@@ -19,7 +19,9 @@ const getTeacherCount = (classItem) => {
 };
 
 router.get('/search', async (req, res) => {
-    const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const search = typeof req.query.q === 'string'
+        ? req.query.q.trim().slice(0, 80).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        : '';
     const filter = search
         ? { $or: [
             { name: { $regex: search, $options: 'i' } },
@@ -97,7 +99,7 @@ router.post('/:schoolId/join', async (req, res) => {
                 communityRole: 'member'
             });
         } catch (err) {
-            if (err.code !== 11000) throw err;
+            if (err.code !== '23505') throw err;
             return res.status(409).json('Bạn đã là thành viên của trường này!');
         }
 
