@@ -25,6 +25,7 @@ function selection(collection, filter, options = {}) {
             let value = normalize(raw);
             if (raw instanceof RegExp) value = { $regex: raw.source, $options: raw.flags };
             if (key === '_id' && typeof value === 'string') return `id = ${bind(value)}`;
+            if (Array.isArray(value?.$in) && value.$in.length === 0) return 'FALSE';
             const expression = field(key);
             if (!value || typeof value !== 'object' || Array.isArray(value)) return equals(expression, value);
 

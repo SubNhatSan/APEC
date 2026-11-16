@@ -92,8 +92,16 @@ test('a fresh PostgreSQL database supports the existing API without demo records
         method: 'POST', token: teacherToken, status: 201,
         body: { className: 'Lớp thử nghiệm', teacherName: 'Giáo viên' }
     });
+    const membersPath = '/classes/' + classDoc._id + '/members';
+    const emptyRoster = { data: [], pagination: { page: 1, limit: 20, totalItems: 0, totalPages: 0 } };
+    assert.deepEqual(await request(membersPath + '?role=students', { token: teacherToken }), emptyRoster);
     await request('/classes/join-by-code', { method: 'POST', token: studentToken, body: { classCode: classDoc.classCode } });
-    assert.equal((await request('/classes/' + classDoc._id + '/members?role=students&search=TEST-ST', { token: teacherToken })).data[0]._id, student._id);
+    const [students, assistants] = await Promise.all([
+        request(membersPath + '?role=students&search=TEST-ST', { token: teacherToken }),
+        request(membersPath + '?role=teachers', { token: teacherToken })
+    ]);
+    assert.equal(students.data[0]._id, student._id);
+    assert.deepEqual(assistants, emptyRoster);
 
     await request('/scores/score', {
         method: 'POST', token: studentToken,
