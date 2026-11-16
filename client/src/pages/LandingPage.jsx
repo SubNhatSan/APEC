@@ -353,7 +353,14 @@ const LandingPage = () => {
                                             className="btn-bento-play-now" 
                                             onClick={(e) => {
                                                 e.stopPropagation();
-                                                navigate(w._id ? `/game?setId=${w._id}` : '/game');
+                                                if (!w._id || w._id.startsWith('w')) {
+                                                    navigate('/library');
+                                                    return;
+                                                }
+                                                const query = new URLSearchParams({
+                                                    setId: w._id, isWeekly: 'true', mode: 'solo', autoStart: 'true'
+                                                });
+                                                navigate(`/game?${query}`);
                                             }}
                                             title="Luyện tập ngay"
                                         >
