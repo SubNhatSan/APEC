@@ -66,7 +66,7 @@ export const AdminPageLogic = () => {
     // 1. Tải danh sách nội dung bị báo cáo
     const fetchReportedItems = async () => {
         try {
-            const res = await api.get('/api/reports/reported-items', getAuthHeader());
+            const res = await axios.get('http://localhost:5000/api/reports/reported-items', getAuthHeader());
             setReportedSets(res.data.reportedSets || []);
             setReportedQuestions(res.data.reportedQuestions || []);
             setPendingReportsCount(res.data.pendingCount || 0);
@@ -78,7 +78,7 @@ export const AdminPageLogic = () => {
     // 2. Tải toàn bộ bộ câu hỏi (cho tab riêng)
     const fetchAllQuestionSets = async () => {
         try {
-            const res = await api.get('/api/sets/admin/all', getAuthHeader());
+            const res = await axios.get('http://localhost:5000/api/sets/admin/all', getAuthHeader());
             setAllQuestionSets(res.data || []);
         } catch (err) {
             console.error('Lỗi lấy toàn bộ QuestionSets:', err);
@@ -88,7 +88,7 @@ export const AdminPageLogic = () => {
     // 3. Tải toàn bộ câu hỏi (cho tab riêng)
     const fetchAllQuestions = async () => {
         try {
-            const res = await api.get('/api/questions', getAuthHeader());
+            const res = await axios.get('http://localhost:5000/api/questions', getAuthHeader());
             setAllQuestions(res.data || []);
         } catch (err) {
             console.error('Lỗi lấy toàn bộ Questions:', err);
@@ -98,7 +98,7 @@ export const AdminPageLogic = () => {
     // 4. Tải phiên bản game
     const fetchVersion = async () => {
         try {
-            const res = await api.get('/api/settings/version');
+            const res = await axios.get('http://localhost:5000/api/settings/version');
             setCurrentVersion(res.data.version || 'v1.0');
         } catch (err) {
             console.error('Lỗi lấy version game:', err);
@@ -112,7 +112,7 @@ export const AdminPageLogic = () => {
             return;
         }
         try {
-            await api.post('/api/settings/version', {
+            await axios.post('http://localhost:5000/api/settings/version', {
                 version: newVersion.trim()
             }, getAuthHeader());
             toast.success(`Đã cập nhật trò chơi sang phiên bản: ${newVersion.trim()}`);
@@ -146,20 +146,20 @@ export const AdminPageLogic = () => {
         try {
             if (deleteTarget.reportId) {
                 // Xử lý thông qua Report API
-                await api.put(
-                    `/api/reports/${deleteTarget.reportId}/resolve`,
+                await axios.put(
+                    `http://localhost:5000/api/reports/${deleteTarget.reportId}/resolve`,
                     { action: 'delete', reason: deleteReason.trim() },
                     getAuthHeader()
                 );
             } else if (deleteTarget.type === 'QuestionSet') {
                 // Xóa QuestionSet trực tiếp
-                await api.delete(`/api/sets/${deleteTarget.item._id}`, {
+                await axios.delete(`http://localhost:5000/api/sets/${deleteTarget.item._id}`, {
                     headers: getAuthHeader().headers,
                     data: { reason: deleteReason.trim() }
                 });
             } else if (deleteTarget.type === 'Question') {
                 // Xóa Question trực tiếp
-                await api.delete(`/api/questions/${deleteTarget.item._id}`, {
+                await axios.delete(`http://localhost:5000/api/questions/${deleteTarget.item._id}`, {
                     headers: getAuthHeader().headers,
                     data: { reason: deleteReason.trim() }
                 });
@@ -196,8 +196,8 @@ export const AdminPageLogic = () => {
 
         setIsDismissing(true);
         try {
-            await api.put(
-                `/api/reports/${dismissTarget._id}/resolve`,
+            await axios.put(
+                `http://localhost:5000/api/reports/${dismissTarget._id}/resolve`,
                 { action: 'dismiss', reason: dismissReason.trim() },
                 getAuthHeader()
             );

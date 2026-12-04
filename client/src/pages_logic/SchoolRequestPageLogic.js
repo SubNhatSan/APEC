@@ -39,7 +39,7 @@ export const SchoolRequestPageLogic = () => {
         setError('');
         setIsSubmitting(true);
         try {
-            await api.post('/api/school-requests', formData, {
+            await axios.post('http://localhost:5000/api/school-requests', formData, {
                 headers: { token: currentUser.accessToken }
             });
             toast.success('Đã gửi đơn đề xuất thành lập cộng đồng trường đến Ban Quản Trị.');
