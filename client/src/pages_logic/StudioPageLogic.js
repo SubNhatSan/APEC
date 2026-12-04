@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../utils/api';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '../utils/toast';
+import { confirmDialog } from '../utils/confirmDialog';
 
 export const StudioPageLogic = () => {
     const navigate = useNavigate();
@@ -394,7 +395,13 @@ export const StudioPageLogic = () => {
     };
 
     const handleDeleteSet = async (id) => {
-        if (window.confirm("Bạn chắc chắn muốn xóa BỘ câu hỏi này?")) {
+        const confirmed = await confirmDialog({
+            title: 'Xóa bộ câu hỏi',
+            message: 'Bạn có chắc chắn muốn xóa vĩnh viễn bộ câu hỏi này?',
+            confirmText: 'Xóa bộ đề',
+            variant: 'danger'
+        });
+        if (confirmed) {
             try {
                 await api.delete(`/api/sets/${id}`, {
                     headers: { token: currentUser.accessToken } 
@@ -408,7 +415,13 @@ export const StudioPageLogic = () => {
     };
 
     const handleDeleteQuestion = async (id) => {
-        if (window.confirm("Bạn chắc chắn muốn xóa CÂU HỎI này khỏi ngân hàng?")) {
+        const confirmed = await confirmDialog({
+            title: 'Xóa câu hỏi',
+            message: 'Bạn có chắc chắn muốn xóa câu hỏi này khỏi ngân hàng câu hỏi cá nhân?',
+            confirmText: 'Xóa câu hỏi',
+            variant: 'danger'
+        });
+        if (confirmed) {
             try {
                 await api.delete(`/api/questions/${id}`, {
                     headers: { token: currentUser.accessToken } 

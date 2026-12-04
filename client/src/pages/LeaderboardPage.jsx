@@ -211,6 +211,10 @@ const LeaderboardPage = () => {
                             <div className="empty-leaderboard">
                                 <div>Chưa có người chơi nào ghi điểm trong bảng này. Hãy là người đầu tiên!</div>
                             </div>
+                        ) : remainingLeaders.length === 0 ? (
+                            <div className="empty-leaderboard">
+                                <div>Tất cả tuyển thủ ghi điểm hiện đang góp mặt trên Bục Vinh Quang Top 3 phía trên!</div>
+                            </div>
                         ) : (
                             remainingLeaders.map((player, idx) => {
                                 const rank = idx + 4;

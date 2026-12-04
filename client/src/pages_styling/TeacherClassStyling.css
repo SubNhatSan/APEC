@@ -25,7 +25,7 @@
     --tc-gold-text: #0f172a;
     
     --tc-cyan: #38bdf8;
-    --tc-cyan-hover: #38bdf8;
+    --tc-cyan-hover: #0369a1;
     --tc-cyan-shadow: #0369a1;
     
     --tc-purple: #8b5cf6;
@@ -39,7 +39,7 @@
     --tc-danger-hover: #f87171;
     --tc-danger-shadow: #b91c1c;
     
-    --tc-font: "Iosevka Charon Mono", monospace;
+    --tc-font: var(--font-main);
     
     min-height: 100vh;
     background-color: var(--tc-bg);
@@ -868,7 +868,7 @@
     --tc-text: #191a23;
     --tc-text-muted: #191a23;
     --tc-text-subtle: #64748b;
-    --tc-cyan: #7dd3fc;
+    --tc-cyan: #0284c7;
     --tc-cyan-hover: #38bdf8;
     --tc-cyan-shadow: #191a23;
     --tc-gold: #d97706;
@@ -1607,4 +1607,102 @@
     background: #f8fafc;
     border: 1.5px dashed #191a23;
     border-radius: 12px;
+}
+
+
+/* ==========================================================================
+   CONTRAST, SELECT & LIGHT/DARK REFINEMENTS FOR TEACHER CLASS PAGE
+   ========================================================================== */
+.teacher-class-select option {
+    background-color: #0f172a;
+    color: #f8fafc;
+}
+
+[data-theme='light'] .teacher-class-select option {
+    background-color: #ffffff;
+    color: #0f172a;
+}
+
+.teacher-class-section-tag.tag-gold {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.4);
+}
+
+.teacher-class-count-badge.badge-gold {
+    background: rgba(245, 158, 11, 0.16);
+    border-color: rgba(245, 158, 11, 0.4);
+    color: #fbbf24;
+}
+
+.teacher-class-count-badge.badge-emerald {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #34d399;
+}
+
+.teacher-class-role-badge.role-student-badge {
+    border-color: rgba(56, 189, 248, 0.4);
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.14);
+}
+
+[data-theme='light'] .teacher-class-section-tag.tag-gold,
+[data-theme='light'] .teacher-class-count-badge.badge-gold {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #b45309;
+}
+
+[data-theme='light'] .teacher-class-count-badge.badge-emerald {
+    background: #d1fae5;
+    border-color: #10b981;
+    color: #047857;
+}
+
+[data-theme='light'] .teacher-class-role-badge.role-student-badge {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    color: #0369a1;
+}
+
+[data-theme='light'] .teacher-class-error {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #b91c1c;
+}
+
+[data-theme='light'] .metric-icon-emerald {
+    background: #d1fae5;
+    color: #047857;
+}
+
+[data-theme='light'] .session-my-score-pill span {
+    color: #15803d;
+}
+
+[data-theme='light'] .session-my-score-pill strong {
+    color: #b45309;
+}
+
+[data-theme='light'] .rank-pill.rank-1 {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+}
+
+[data-theme='light'] .rank-pill.rank-2 {
+    background: #e2e8f0;
+    border-color: #64748b;
+    color: #1e293b;
+}
+
+[data-theme='light'] .rank-pill.rank-3 {
+    background: #ffedd5;
+    border-color: #ea580c;
+    color: #9a3412;
+}
+
+[data-theme='light'] .score-cell {
+    color: #b45309;
 }

@@ -3,13 +3,9 @@
    (Neo-Brutalist Details Workspace, Quiz Breakdown & Tactile Actions)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Iosevka+Charon+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
-
 /* --- 1. THEME VARIABLES --- */
 .qset-page-wrapper {
-    --font-main: "Iosevka Charon Mono", monospace;
-
-    /* Positivus Light Mode Palette */
+        /* Positivus Light Mode Palette */
     --bg-page: #ffffff;
     --bg-surface: #ffffff;
     --bg-surface-elevated: #f8fafc;
@@ -63,11 +59,11 @@
     --positivus-cyan-hover: #7dd3fc;
 
     --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
 
-    --border-strong: #2d3b55;
-    --border-subtle: #1e293b;
+    --border-strong: #475569;
+    --border-subtle: #334155;
 }
 
 .qset-page-wrapper .section-container {
@@ -1025,4 +1021,120 @@
     border-color: #16a34a;
     color: #166534;
     font-weight: 700;
+}
+
+
+/* ==========================================================================
+   DARK MODE CONTRAST & QUESTION BANK MODAL REFINEMENTS FOR QUESTION SET PAGE
+   ========================================================================== */
+.existing-search-box input {
+    color: var(--text-primary);
+}
+
+[data-theme='dark'] .btn-owner-action,
+[data-theme='dark'] .btn-visitor-action {
+    background-color: #161f36;
+    border-color: #334155;
+    color: #f8fafc;
+    box-shadow: 0 3px 0 #050811;
+}
+
+[data-theme='dark'] .btn-owner-action:hover,
+[data-theme='dark'] .btn-visitor-action:hover {
+    background-color: #1e293b;
+    border-color: #38bdf8;
+    color: #38bdf8;
+    box-shadow: 0 5px 0 #050811;
+}
+
+[data-theme='dark'] .existing-search-box {
+    background: #161f36;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+[data-theme='dark'] .existing-q-row-item {
+    background-color: #161f36;
+    border-color: #334155;
+    color: #f8fafc;
+}
+
+[data-theme='dark'] .existing-q-row-item:hover {
+    background-color: #1e293b;
+    border-color: #38bdf8;
+}
+
+[data-theme='dark'] .existing-q-row-item.selected {
+    background-color: rgba(56, 189, 248, 0.16);
+    border-color: #38bdf8;
+    box-shadow: 0 3px 0 #0284c7;
+}
+
+[data-theme='dark'] .existing-badge-topic {
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+    border-color: rgba(56, 189, 248, 0.4);
+}
+
+[data-theme='dark'] .existing-opt-pill {
+    background: #1e293b;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+[data-theme='dark'] .existing-opt-pill.correct {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: #34d399;
+    color: #6ee7b7;
+}
+
+[data-theme='dark'] .qset-page-wrapper .btn-modal-cancel {
+    background-color: #161f36;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+[data-theme='dark'] .qset-mode-tab-btn.active {
+    border-color: #38bdf8;
+    background-color: #38bdf8;
+    color: #0b0f19;
+}
+
+[data-theme='dark'] .owner-badge-indicator {
+    background-color: rgba(56, 189, 248, 0.16);
+    border-color: #38bdf8;
+    color: #7dd3fc;
+}
+
+[data-theme='dark'] .btn-qset-nav-back:hover,
+[data-theme='dark'] .btn-qset-export:hover,
+[data-theme='dark'] .btn-qset-studio:hover {
+    background-color: #1e293b;
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+[data-theme='dark'] .qset-avatar.official {
+    background-color: #0ea5e9;
+    border-color: #7dd3fc;
+    color: #ffffff;
+}
+
+[data-theme='dark'] .qset-empty-card {
+    border-color: #334155;
+    box-shadow: 0 5px 0 #050811;
+}
+
+[data-theme='dark'] .btn-empty-add-q {
+    background-color: #38bdf8;
+    border-color: #7dd3fc;
+    color: #0b0f19;
+    box-shadow: 0 4px 0 #0284c7;
+}
+
+[data-theme='dark'] .qset-q-number,
+[data-theme='dark'] .option-badge-key {
+    background-color: #1e293b;
+    border-color: #38bdf8;
+    color: #7dd3fc;
 }

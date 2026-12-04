@@ -24,7 +24,7 @@
     --sc-gold-shadow: #b45309;
     
     --sc-cyan: #38bdf8;
-    --sc-cyan-hover: #38bdf8;
+    --sc-cyan-hover: #0369a1;
     --sc-cyan-shadow: #0369a1;
     
     --sc-purple: #8b5cf6;
@@ -34,7 +34,8 @@
     --sc-emerald: #10b981;
     --sc-emerald-shadow: #047857;
     
-    --sc-font: "Iosevka Charon Mono", monospace;
+    --sc-font: var(--font-main);
+    --sc-emerald: #34d399;
     
     min-height: 100vh;
     background-color: var(--sc-bg);
@@ -629,11 +630,12 @@
     --sc-border: #191a23;
     --sc-border-light: #191a23;
     --sc-text: #191a23;
-    --sc-text-muted: #191a23;
+    --sc-text-muted: #475569;
+    --sc-emerald: #059669;
     --sc-text-subtle: #64748b;
     --sc-gold: #d97706;
     --sc-gold-hover: #b45309;
-    --sc-cyan: #7dd3fc;
+    --sc-cyan: #0284c7;
     --sc-cyan-hover: #38bdf8;
     --sc-purple-hover: #6d28d9;
     background-color: var(--sc-bg);
@@ -855,4 +857,20 @@
     border: 2.5px solid #191a23;
     box-shadow: 0 4px 0 0 #191a23;
     color: #475569;
+}
+
+
+/* ==========================================================================
+   LIGHT MODE ALERT & CONTRAST REFINEMENTS FOR STUDENT CLASSES PAGE
+   ========================================================================== */
+[data-theme='light'] .student-classes-alert-success {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #15803d;
+}
+
+[data-theme='light'] .student-classes-alert-error {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #b91c1c;
 }

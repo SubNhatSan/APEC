@@ -689,9 +689,9 @@ const QuestionSetPage = () => {
                                                 >
                                                     <div className="existing-q-checkbox">
                                                         {isSelected ? (
-                                                            <CheckSquare size={19} color="#0284c7" />
+                                                            <CheckSquare size={19} color="var(--accent-blue)" />
                                                         ) : (
-                                                            <Square size={19} color="#191a23" />
+                                                            <Square size={19} color="var(--text-secondary)" />
                                                         )}
                                                     </div>
 

@@ -88,33 +88,39 @@ const TeacherClassPage = () => {
 
     if (isLoading) {
         return (
-            <main className="teacher-class-root">
-                <div className="teacher-class-inner">
-                    <div className="teacher-class-loading">
-                        <div className="teacher-class-spinner" />
-                        <span>Đang tải thông tin lớp học...</span>
+            <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+                <Navbar activePage="classes" />
+                <main className="teacher-class-root" style={{ flex: 1 }}>
+                    <div className="teacher-class-inner">
+                        <div className="teacher-class-loading">
+                            <div className="teacher-class-spinner" />
+                            <span>Đang tải thông tin lớp học...</span>
+                        </div>
                     </div>
-                </div>
-            </main>
+                </main>
+            </div>
         );
     }
 
     if (!classInfo) {
         return (
-            <main className="teacher-class-root">
-                <div className="teacher-class-inner">
-                    <button 
-                        className="teacher-class-back-btn" 
-                        onClick={() => navigate(isTeacherAccount ? '/teacher/dashboard' : '/student/classes')}
-                    >
-                        <ArrowLeft size={16} /> {isTeacherAccount ? 'Dashboard giáo viên' : 'Lớp đã tham gia'}
-                    </button>
-                    <div className="teacher-class-error" role="alert" style={{ marginTop: '24px' }}>
-                        <AlertCircle size={20} />
-                        <span>{error || 'Không tìm thấy lớp học.'}</span>
+            <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+                <Navbar activePage="classes" />
+                <main className="teacher-class-root" style={{ flex: 1 }}>
+                    <div className="teacher-class-inner">
+                        <button 
+                            className="teacher-class-back-btn" 
+                            onClick={() => navigate(isTeacherAccount ? '/teacher/dashboard' : '/student/classes')}
+                        >
+                            <ArrowLeft size={16} /> {isTeacherAccount ? 'Dashboard giáo viên' : 'Lớp đã tham gia'}
+                        </button>
+                        <div className="teacher-class-error" role="alert" style={{ marginTop: '24px' }}>
+                            <AlertCircle size={20} />
+                            <span>{error || 'Không tìm thấy lớp học.'}</span>
+                        </div>
                     </div>
-                </div>
-            </main>
+                </main>
+            </div>
         );
     }
 
@@ -519,12 +525,12 @@ const TeacherClassPage = () => {
                     <section className="teacher-class-section">
                         <div className="teacher-class-section-header">
                             <div className="teacher-class-section-title-group">
-                                <div className="teacher-class-section-tag" style={{ background: 'rgba(245, 158, 11, 0.14)', color: '#f59e0b' }}>
+                                <div className="teacher-class-section-tag tag-gold">
                                     <Gamepad2 size={14} /> Đấu Trường Game Lớp Học
                                 </div>
                                 <h2>
                                     Lịch sử các màn chơi của lớp
-                                    <span className="teacher-class-count-badge" style={{ borderColor: 'rgba(245, 158, 11, 0.4)', color: '#f59e0b', background: 'rgba(245, 158, 11, 0.15)' }}>
+                                    <span className="teacher-class-count-badge badge-gold">
                                         {gameSessions.length}
                                     </span>
                                 </h2>
@@ -535,7 +541,7 @@ const TeacherClassPage = () => {
                                     <ShieldCheck size={14} /> Chế độ Giáo viên (Xem toàn bộ điểm học sinh)
                                 </div>
                             ) : (
-                                <div className="teacher-class-role-badge" style={{ borderColor: 'rgba(59, 130, 246, 0.3)', color: '#60a5fa' }}>
+                                <div className="teacher-class-role-badge role-student-badge">
                                     <Lock size={13} /> Chế độ Học sinh (Chỉ xem phiên chơi & kết quả của bạn)
                                 </div>
                             )}
@@ -681,7 +687,7 @@ const TeacherClassPage = () => {
                                 </div>
                                 <h2>
                                     Bộ đề câu hỏi gắn với lớp
-                                    <span className="teacher-class-count-badge" style={{ borderColor: 'rgba(16, 185, 129, 0.4)', color: '#34d399', background: 'rgba(16, 185, 129, 0.15)' }}>
+                                    <span className="teacher-class-count-badge badge-emerald">
                                         {questionSets.length}
                                     </span>
                                 </h2>

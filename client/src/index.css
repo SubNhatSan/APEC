@@ -1,40 +1,140 @@
-@import url('https://fonts.googleapis.com/css2?family=Iosevka+Charon+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
+/* ==========================================================================
+   GLOBAL DESIGN TOKENS & VIETNAMESE TYPOGRAPHY FOUNDATION
+   Font chính: Be Vietnam Pro + Plus Jakarta Sans (Tối ưu dấu tiếng Việt sắc nét)
+   ========================================================================== */
 
+:root {
+  --font-main: 'Be Vietnam Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+
+  /* Light Mode Canonical Tokens */
+  --bg-page: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f3f4f6;
+  --bg-surface-hover: #eaf3fa;
+  --bg-section-alt: #f8fafc;
+  --bg-glass: rgba(255, 255, 255, 0.94);
+
+  --positivus-dark: #191a23;
+  --positivus-gray: #f3f4f6;
+  --positivus-white: #ffffff;
+  --positivus-cyan: #7dd3fc;
+  --positivus-cyan-hover: #38bdf8;
+  --positivus-cyan-deep: #0ea5e9;
+  --positivus-cyan-shadow: #0369a1;
+
+  --text-primary: #191a23;
+  --text-secondary: #4b5563;
+  --text-muted: #6b7280;
+  --text-inverse: #ffffff;
+
+  --border-subtle: #e2e8f0;
+  --border-strong: #191a23;
+  --border-section: #e2e8f0;
+  --border-card: #191a23;
+  --border-focus: #0ea5e9;
+
+  --accent-cyan: #7dd3fc;
+  --accent-cyan-hover: #38bdf8;
+  --accent-cyan-shadow: #0369a1;
+  --accent-blue: #0284c7;
+  --accent-blue-hover: #0369a1;
+  --accent-blue-subtle: #e0f2fe;
+  --accent-gold: #f59e0b;
+  --accent-gold-shadow: #b45309;
+  --accent-gold-subtle: #fef3c7;
+  --accent-emerald: #059669;
+  --accent-emerald-subtle: #d1fae5;
+  --accent-purple: #7c3aed;
+  --accent-purple-subtle: #ede9fe;
+
+  --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.12);
+  --shadow-card: 0 5px 0 #191a23;
+  --shadow-card-hover: 0 8px 0 #191a23;
+
+  --transition-fast: 0.15s ease;
+  --transition-smooth: 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-page: #0b0f19;
+  --bg-surface: #111827;
+  --bg-surface-elevated: #161f33;
+  --bg-surface-hover: #1e293b;
+  --bg-section-alt: #0f1626;
+  --bg-glass: rgba(17, 24, 39, 0.94);
+
+  --positivus-dark: #111827;
+  --positivus-gray: #161f33;
+  --positivus-white: #ffffff;
+  --positivus-cyan: #38bdf8;
+  --positivus-cyan-hover: #7dd3fc;
+  --positivus-cyan-deep: #0ea5e9;
+  --positivus-cyan-shadow: #0369a1;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-inverse: #0b0f19;
+
+  --border-subtle: #243047;
+  --border-strong: #334155;
+  --border-section: #1e293b;
+  --border-card: #334155;
+  --border-focus: #38bdf8;
+
+  --accent-cyan: #38bdf8;
+  --accent-cyan-hover: #7dd3fc;
+  --accent-cyan-shadow: #0284c7;
+  --accent-blue: #38bdf8;
+  --accent-blue-hover: #7dd3fc;
+  --accent-blue-subtle: rgba(56, 189, 248, 0.16);
+  --accent-gold: #fbbf24;
+  --accent-gold-shadow: #92400e;
+  --accent-gold-subtle: rgba(245, 158, 11, 0.16);
+  --accent-emerald: #34d399;
+  --accent-emerald-subtle: rgba(16, 185, 129, 0.18);
+  --accent-purple: #c084fc;
+  --accent-purple-subtle: rgba(168, 85, 247, 0.18);
+
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 5px 0 #050811;
+  --shadow-card-hover: 0 8px 0 #050811;
+}
+
+html,
 body {
   margin: 0;
-  font-family: "Iosevka Charon Mono", monospace;
+  padding: 0;
+  font-family: var(--font-main);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-code {
-  font-family: "Iosevka Charon Mono", monospace;
-}
-
-/* ĐỒNG BỘ FONT CHỮ CHÍNH CỦA WEB CHO TOÀN BỘ CÁC TRANG THEO THIẾT KẾ */
-body,
-body *,
 button,
 input,
 select,
-textarea,
-.navbar,
-.navbar *,
-.brand-name,
-.nav-link,
-.auth-navbar,
-.auth-navbar *,
-.qset-page-wrapper,
-.qset-page-wrapper *,
-.studio-wrapper,
-.studio-wrapper *,
-.teacher-class-root,
-.teacher-class-root *,
-.student-classes-root,
-.student-classes-root *,
-.teacher-dash-root,
-.teacher-dash-root *,
-.game-page-wrapper,
-.game-page-wrapper * {
-  font-family: "Iosevka Charon Mono", monospace !important;
+textarea {
+  font-family: var(--font-main);
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+}
+
+/* Đảm bảo thẻ <option> trong <select> luôn đọc rõ ở Dark Mode trên Windows */
+[data-theme='dark'] select option {
+  background-color: #111827;
+  color: #f8fafc;
 }

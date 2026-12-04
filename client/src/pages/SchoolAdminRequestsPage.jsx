@@ -18,25 +18,28 @@ import {
     SearchX, 
     AlertCircle, 
     Loader2, 
-    ExternalLink,
-    Sun,
-    Moon
+    ExternalLink
 } from 'lucide-react';
 import { SchoolAdminRequestsLogic } from '../pages_logic/SchoolAdminRequestsLogic';
-import { useDarkMode } from '../pages_logic/useDarkMode';
+import Navbar from '../components/Navbar';
+import { confirmDialog } from '../utils/confirmDialog';
 import '../pages_styling/SchoolAdminRequestsStyling.css';
 
 const SchoolAdminRequestsPage = () => {
     const { requests, error, reviewRequest, navigate } = SchoolAdminRequestsLogic();
-    const { isDark, toggleTheme } = useDarkMode();
     const [searchTerm, setSearchTerm] = useState('');
     const [processingId, setProcessingId] = useState(null);
 
     const handleReview = async (requestId, decision) => {
-        const actionLabel = decision === 'approve' ? 'phê duyệt và kích hoạt' : 'từ chối';
-        if (!window.confirm(`Bạn có chắc chắn muốn ${actionLabel} yêu cầu thành lập trường này?`)) {
-            return;
-        }
+        const isApprove = decision === 'approve';
+        const actionLabel = isApprove ? 'phê duyệt và kích hoạt' : 'từ chối';
+        const confirmed = await confirmDialog({
+            title: isApprove ? 'Phê duyệt cộng đồng trường' : 'Từ chối yêu cầu',
+            message: `Bạn có chắc chắn muốn ${actionLabel} yêu cầu thành lập trường này?`,
+            confirmText: isApprove ? 'Phê duyệt' : 'Từ chối',
+            variant: isApprove ? 'primary' : 'danger'
+        });
+        if (!confirmed) return;
         setProcessingId(requestId);
         try {
             await reviewRequest(requestId, decision);
@@ -76,7 +79,9 @@ const SchoolAdminRequestsPage = () => {
     });
 
     return (
-        <main className="school-admin-req-root">
+        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+            <Navbar activePage="admin" />
+            <main className="school-admin-req-root" style={{ flex: 1 }}>
             <div className="school-admin-req-inner">
                 {/* TOP NAVIGATION / HUD */}
                 <div className="school-admin-req-top-nav">
@@ -93,16 +98,7 @@ const SchoolAdminRequestsPage = () => {
                             <span>Kiểm duyệt Quản trị viên</span>
                         </div>
                     </div>
-                    <button 
-                        type="button" 
-                        className="school-admin-req-theme-btn" 
-                        onClick={toggleTheme} 
-                        title={isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối"} 
-                        aria-label="Toggle Theme"
-                    >
-                        {isDark ? <Sun size={18} /> : <Moon size={18} />}
-                    </button>
-                </div>
+                    </div>
 
                 {/* HERO HEADER */}
                 <header className="school-admin-req-hero">
@@ -352,7 +348,8 @@ const SchoolAdminRequestsPage = () => {
                     </div>
                 )}
             </div>
-        </main>
+            </main>
+        </div>
     );
 };
 

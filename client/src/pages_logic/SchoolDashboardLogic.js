@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import api from '../utils/api';
+import axios from 'axios';
+import { confirmDialog } from '../utils/confirmDialog';
 import { useNavigate, useParams } from 'react-router-dom';
 
 const readCurrentUser = () => {
@@ -94,10 +95,16 @@ export const SchoolDashboardLogic = () => {
         api.delete(`/api/schools/${schoolId}/announcements/${postId}`, requestConfig)
     );
 
-    const removeMember = (memberId) => {
-        if (window.confirm('Gỡ thành viên này khỏi trường?')) {
-            return runAction(() => api.delete(
-                `/api/schools/${schoolId}/members/${memberId}`,
+    const removeMember = async (memberId) => {
+        const confirmed = await confirmDialog({
+            title: 'Gỡ thành viên',
+            message: 'Bạn có chắc chắn muốn gỡ thành viên này khỏi cộng đồng trường?',
+            confirmText: 'Gỡ thành viên',
+            variant: 'danger'
+        });
+        if (confirmed) {
+            return runAction(() => axios.delete(
+                `http://localhost:5000/api/schools/${schoolId}/members/${memberId}`,
                 requestConfig
             ));
         }

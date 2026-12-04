@@ -14,8 +14,10 @@
     font-family: var(--sd-font);
 }
 
+.school-discovery-page-wrapper,
 .school-disc-root {
-    --sd-font: "Iosevka Charon Mono", monospace, 'Plus Jakarta Sans', sans-serif;
+    --sd-font: var(--font-main);
+    --sd-cyan-text: #0284c7;
 
     /* Light Mode Tokens (Positivus Clean Neo-Brutalist) */
     --sd-bg: #ffffff;
@@ -54,7 +56,9 @@
     -webkit-font-smoothing: antialiased;
 }
 
+[data-theme='dark'] .school-discovery-page-wrapper,
 [data-theme='dark'] .school-disc-root {
+    --sd-cyan-text: #38bdf8;
     --sd-bg: #070a13;
     --sd-surface: #121826;
     --sd-surface-hover: #1b263b;
@@ -828,4 +832,32 @@
         width: 100%;
         justify-content: center;
     }
+}
+
+
+/* ==========================================================================
+   DARK & LIGHT CONTRAST REFINEMENTS FOR SCHOOL DISCOVERY PAGE
+   ========================================================================== */
+[data-theme='dark'] .school-disc-back-btn:hover {
+    background: #1e293b;
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+[data-theme='dark'] .school-disc-btn-action:hover {
+    background: #38bdf8;
+    border-color: #7dd3fc;
+    color: #0b0f19;
+}
+
+[data-theme='dark'] .school-disc-card:hover {
+    box-shadow: 0 9px 0 #050811;
+}
+
+[data-theme='dark'] .school-disc-modal {
+    box-shadow: 0 10px 0 #050811;
+}
+
+[data-theme='dark'] .school-disc-card:hover .school-disc-enter-arrow {
+    color: #38bdf8;
 }

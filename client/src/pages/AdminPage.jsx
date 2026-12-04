@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { AdminPageLogic } from '../pages_logic/AdminPageLogic';
+import Navbar from '../components/Navbar';
 import '../pages_styling/AdminPageStyling.css';
 import {
     ShieldCheck,
@@ -52,7 +53,9 @@ const AdminPage = () => {
     } = AdminPageLogic();
 
     return (
-        <div className="admin-dash-root">
+        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+            <Navbar activePage="admin" />
+            <div className="admin-dash-root" style={{ flex: 1 }}>
             <div className="admin-dash-container">
                 {/* 1. TOP NAVIGATION & BADGES */}
                 <header className="admin-dash-top-nav">
@@ -427,7 +430,7 @@ const AdminPage = () => {
                                                         <td>{set.playCount || 0}</td>
                                                         <td>
                                                             {set.isDefault ? (
-                                                                <span style={{ color: '#2563eb', fontWeight: 800 }}>Chính thức</span>
+                                                                <span className="admin-official-tag">Chính thức</span>
                                                             ) : set.isPublic ? (
                                                                 <span style={{ color: '#16a34a', fontWeight: 700 }}>Công khai</span>
                                                             ) : (
@@ -533,13 +536,7 @@ const AdminPage = () => {
                                 />
                                 <button 
                                     type="button"
-                                    className="admin-nav-btn"
-                                    style={{ 
-                                        backgroundColor: 'var(--positivus-cyan, #b9fbc0)', 
-                                        color: 'var(--positivus-dark, #191a23)', 
-                                        padding: '12px 24px',
-                                        fontSize: '14px'
-                                    }}
+                                    className="admin-nav-btn admin-version-submit-btn"
                                     onClick={handleUpdateVersion}
                                 >
                                     Cập nhật ngay
@@ -672,6 +669,7 @@ const AdminPage = () => {
                     </div>
                 </div>
             )}
+            </div>
         </div>
     );
 };

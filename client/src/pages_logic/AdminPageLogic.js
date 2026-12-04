@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
-import api from '../utils/api';
+import axios from 'axios';
+import { toast } from '../utils/toast';
 import { useNavigate } from 'react-router-dom';
 
 export const AdminPageLogic = () => {
@@ -107,19 +108,19 @@ export const AdminPageLogic = () => {
     // 5. Cập nhật phiên bản game
     const handleUpdateVersion = async () => {
         if (!newVersion.trim()) {
-            alert('Vui lòng nhập tên phiên bản mới (vd: v1.1)!');
+            toast.warning('Vui lòng nhập tên phiên bản mới (ví dụ: v1.1).');
             return;
         }
         try {
             await api.post('/api/settings/version', {
                 version: newVersion.trim()
             }, getAuthHeader());
-            alert(`Đã cập nhật game sang phiên bản: ${newVersion.trim()}`);
+            toast.success(`Đã cập nhật trò chơi sang phiên bản: ${newVersion.trim()}`);
             setCurrentVersion(newVersion.trim());
             setNewVersion('');
         } catch (err) {
             console.error('Lỗi cập nhật version:', err);
-            alert(err.response?.data?.message || 'Lỗi cập nhật version!');
+            toast.error('Không thể cập nhật phiên bản trò chơi.');
         }
     };
 
@@ -137,7 +138,7 @@ export const AdminPageLogic = () => {
     // 7. Thực thi xóa nội dung (Hỗ trợ cả xóa từ Báo cáo và xóa từ Tab Tất cả)
     const executeDelete = async () => {
         if (!deleteTarget || !deleteReason.trim()) {
-            alert('Admin phải nhập lý do xóa để lưu vết hệ thống!');
+            toast.warning('Quản trị viên cần nhập lý do xóa để lưu vết kiểm duyệt.');
             return;
         }
 
@@ -164,7 +165,7 @@ export const AdminPageLogic = () => {
                 });
             }
 
-            alert('Đã xóa nội dung và lưu vết kỷ luật thành công!');
+            toast.success('Đã xóa nội dung vi phạm và lưu vết kiểm duyệt.');
             closeDeleteModal();
             await Promise.all([
                 fetchReportedItems(),
@@ -173,7 +174,7 @@ export const AdminPageLogic = () => {
             ]);
         } catch (err) {
             console.error('Lỗi khi thực thi xóa:', err);
-            alert('Lỗi khi thực thi lệnh xóa!');
+            toast.error('Không thể thực thi thao tác xóa.');
         } finally {
             setIsDeleting(false);
         }
@@ -201,12 +202,12 @@ export const AdminPageLogic = () => {
                 getAuthHeader()
             );
 
-            alert('Đã bác bỏ báo cáo và ghi nhận nội dung hợp lệ!');
+            toast.success('Đã bác bỏ báo cáo và ghi nhận nội dung hợp lệ.');
             closeDismissModal();
             await fetchReportedItems();
         } catch (err) {
             console.error('Lỗi khi bác bỏ báo cáo:', err);
-            alert('Lỗi khi bác bỏ báo cáo!');
+            toast.error('Không thể xử lý bác bỏ báo cáo.');
         } finally {
             setIsDismissing(false);
         }

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../utils/api';
 import { toast } from '../utils/toast';
+import { confirmDialog } from '../utils/confirmDialog';
 
 export const QuestionSetPageLogic = () => {
     const { id } = useParams(); 
@@ -291,7 +292,13 @@ export const QuestionSetPageLogic = () => {
     // Xóa câu hỏi khỏi bộ đề
     const handleDeleteQuestion = async (questionId) => {
         if (!isOwner) return;
-        if (!window.confirm("Bạn có chắc chắn muốn xóa câu hỏi này khỏi bộ đề?")) return;
+        const confirmed = await confirmDialog({
+            title: 'Xóa câu hỏi khỏi bộ đề',
+            message: 'Bạn có chắc chắn muốn xóa câu hỏi này khỏi bộ đề hiện tại?',
+            confirmText: 'Xóa câu hỏi',
+            variant: 'danger'
+        });
+        if (!confirmed) return;
 
         try {
             await api.put(`/api/sets/${id}/remove-question`, {
@@ -325,7 +332,14 @@ export const QuestionSetPageLogic = () => {
                 headers: { token: currentUser.accessToken }
             });
             toast.success(`Đã sao chép bộ đề thành công! Bộ đề mới đã được lưu vào Studio của bạn với tên: ${res.data.set?.title}`);
-            if (window.confirm("Bộ đề đã được lưu vào Studio của bạn dưới dạng Riêng tư. Bạn có muốn chuyển đến Studio ngay không?")) {
+            const goStudio = await confirmDialog({
+                title: 'Sao chép bộ đề thành công',
+                message: 'Bộ đề đã được lưu vào Studio của bạn ở chế độ Riêng tư. Bạn có muốn chuyển đến Studio ngay không?',
+                confirmText: 'Mở Studio',
+                cancelText: 'Ở lại trang này',
+                variant: 'primary'
+            });
+            if (goStudio) {
                 navigate('/studio');
             }
         } catch (err) {

@@ -7,7 +7,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
 
 .school-req-root {
-    --sr-font: "Iosevka Charon Mono", monospace, 'Plus Jakarta Sans', sans-serif;
+    --sr-font: var(--font-main);
+    --sr-cyan-text: #0284c7;
 
     /* Light Mode Tokens (Positivus Clean Neo-Brutalist) */
     --sr-bg: #ffffff;
@@ -48,6 +49,7 @@
 }
 
 [data-theme='dark'] .school-req-root {
+    --sr-cyan-text: #38bdf8;
     --sr-bg: #070a13;
     --sr-surface: #121826;
     --sr-surface-hover: #1b263b;
@@ -406,4 +408,14 @@
     .school-req-grid {
         grid-template-columns: 1fr;
     }
+}
+
+
+/* ==========================================================================
+   DARK MODE CONTRAST REFINEMENT FOR SCHOOL REQUEST PAGE
+   ========================================================================== */
+[data-theme='dark'] .school-req-back-btn:hover {
+    background: #1e293b;
+    border-color: #38bdf8;
+    color: #38bdf8;
 }

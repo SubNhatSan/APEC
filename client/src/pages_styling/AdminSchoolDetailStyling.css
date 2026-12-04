@@ -41,7 +41,7 @@
     --asd-rose-hover: #fb7185;
     --asd-rose-shadow: #9f1239;
 
-    --asd-font: "Iosevka Charon Mono", monospace;
+    --asd-font: var(--font-main);
 
     min-height: 100vh;
     background-color: var(--asd-bg);
@@ -765,6 +765,7 @@
     --asd-purple: #7c3aed;
     --asd-purple-hover: #6d28d9;
     --asd-emerald: #059669;
+    --asd-emerald-hover: #059669;
 
     background-color: #f8fafc;
     background-image: 
@@ -886,7 +887,7 @@
     color: #334155;
 }
 
-[data-theme='light'] .admin-sd-feed-item {
+[data-theme='light'] .admin-sd-item-row {
     background: #f8fafc;
     border-color: #cbd5e1;
 }
@@ -962,3 +963,23 @@
     color: #475569;
 }
 
+
+
+/* ==========================================================================
+   LIGHT MODE CONTRAST & SHADOW FIXES FOR ADMIN SCHOOL DETAIL PAGE
+   ========================================================================== */
+[data-theme='light'] .admin-sd-badge-portal {
+    background: #ede9fe;
+    border-color: #8b5cf6;
+    color: #5b21b6;
+}
+
+[data-theme='light'] .admin-sd-alert-error {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #b91c1c;
+}
+
+[data-theme='light'] .admin-sd-post-card {
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 3px 0 0 #cbd5e1;
+}

@@ -1,24 +1,76 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+
+// Store đồng bộ toàn cục cho Dark Mode — tránh tuyệt đối lỗi double-invoke của React.StrictMode
+const subscribers = new Set();
+
+const getSystemOrSavedDark = () => {
+    if (typeof document !== 'undefined') {
+        const attr = document.documentElement.getAttribute('data-theme');
+        if (attr === 'dark') return true;
+        if (attr === 'light') return false;
+    }
+    try {
+        return localStorage.getItem('theme') === 'dark';
+    } catch {
+        return false;
+    }
+};
+
+let currentIsDark = getSystemOrSavedDark();
+
+const applyThemeToDOM = (dark) => {
+    const themeValue = dark ? 'dark' : 'light';
+    if (typeof document !== 'undefined') {
+        document.documentElement.setAttribute('data-theme', themeValue);
+    }
+    try {
+        localStorage.setItem('theme', themeValue);
+    } catch {
+        // Ignored
+    }
+};
 
 export const useDarkMode = () => {
-    // Khởi tạo state dựa trên localStorage. Nếu chưa có, mặc định là Light mode.
     const [isDark, setIsDark] = useState(() => {
-        const savedTheme = localStorage.getItem('theme');
-        return savedTheme === 'dark';
+        currentIsDark = getSystemOrSavedDark();
+        return currentIsDark;
     });
 
-    // Mỗi khi isDark thay đổi, cập nhật thuộc tính ở thẻ <html> và lưu vào localStorage
     useEffect(() => {
-        if (isDark) {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            localStorage.setItem('theme', 'dark');
-        } else {
-            document.documentElement.setAttribute('data-theme', 'light');
-            localStorage.setItem('theme', 'light');
+        // Đảm bảo DOM luôn khớp với state hiện tại khi mount
+        applyThemeToDOM(currentIsDark);
+        if (isDark !== currentIsDark) {
+            setIsDark(currentIsDark);
         }
-    }, [isDark]);
 
-    const toggleTheme = () => setIsDark(!isDark);
+        const listener = (nextDark) => {
+            setIsDark(nextDark);
+        };
+        subscribers.add(listener);
+
+        const handleStorage = (e) => {
+            if (e.key === 'theme') {
+                const nextDark = e.newValue === 'dark';
+                currentIsDark = nextDark;
+                applyThemeToDOM(nextDark);
+                subscribers.forEach((fn) => fn(nextDark));
+            }
+        };
+        window.addEventListener('storage', handleStorage);
+
+        return () => {
+            subscribers.delete(listener);
+            window.removeEventListener('storage', handleStorage);
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const toggleTheme = useCallback(() => {
+        const nextDark = !currentIsDark;
+        currentIsDark = nextDark;
+        applyThemeToDOM(nextDark);
+        subscribers.forEach((fn) => fn(nextDark));
+    }, []);
 
     return { isDark, toggleTheme };
 };

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import api from '../utils/api';
+import axios from 'axios';
+import { toast } from '../utils/toast';
 import { useNavigate } from 'react-router-dom';
 
 const readCurrentUser = () => {
@@ -92,7 +93,7 @@ export const SchoolDiscoveryPageLogic = () => {
             );
             await loadMemberships();
             setSelectedSchool(null);
-            alert(response.data.message);
+            toast.success(response.data.message || "Đã tham gia cộng đồng trường thành công.");
         } catch (requestError) {
             setError(typeof requestError.response?.data === 'string'
                 ? requestError.response.data

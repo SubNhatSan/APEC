@@ -5,10 +5,8 @@
    ========================================================================== */
 
 /* --- 1. BIẾN MÀU SẮC (THEME TOKENS) --- */
-:root {
-    --font-main: "Iosevka Charon Mono", monospace;
-
-    /* Positivus Light Theme */
+.game-page-wrapper {
+        /* Positivus Light Theme */
     --bg-page: #ffffff;
     --bg-surface: #ffffff;
     --bg-surface-elevated: #f8fafc;
@@ -51,7 +49,7 @@
     --transition-smooth: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-[data-theme='dark'] {
+[data-theme='dark'] .game-page-wrapper {
     --bg-page: #070a13;
     --bg-surface: #0e1424;
     --bg-surface-elevated: #161f36;
@@ -59,12 +57,12 @@
     --bg-glass: rgba(14, 20, 36, 0.9);
 
     --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
     --text-inverse: #0f172a;
 
     --border-main: #2d3b55;
-    --border-subtle: #1e293b;
+    --border-subtle: #334155;
     --border-strong: #3e5075;
 
     --positivus-cyan: #38bdf8;
@@ -974,4 +972,39 @@
         padding: 6px 10px;
         font-size: 12px;
     }
+}
+
+
+/* ==========================================================================
+   DARK MODE CONTRAST REFINEMENTS FOR GAME PAGE
+   ========================================================================== */
+[data-theme='dark'] .btn-guest-register {
+    background: #38bdf8;
+    border-color: #7dd3fc;
+    color: #0b0f19;
+}
+
+[data-theme='dark'] .btn-guest-register:hover {
+    background: #7dd3fc;
+    color: #0b0f19;
+}
+
+[data-theme='dark'] .game-btn-action:hover,
+[data-theme='dark'] .btn-positivus-guide:hover {
+    background: #38bdf8;
+    border-color: #7dd3fc;
+    color: #0b0f19;
+}
+
+[data-theme='dark'] .btn-item-choose {
+    background: #1e293b;
+    border-color: #38bdf8;
+    color: #38bdf8;
+    box-shadow: 0 2px 0 #050811;
+}
+
+[data-theme='dark'] .btn-item-choose:hover {
+    background: #38bdf8;
+    border-color: #7dd3fc;
+    color: #0b0f19;
 }

@@ -41,7 +41,7 @@
     --sar-rose-hover: #fb7185;
     --sar-rose-shadow: #9f1239;
 
-    --sar-font: "Iosevka Charon Mono", monospace;
+    --sar-font: var(--font-main);
 
     min-height: 100vh;
     background-color: var(--sar-bg);
@@ -852,3 +852,25 @@
     color: #475569;
 }
 
+
+
+/* ==========================================================================
+   LIGHT MODE CONTRAST FIXES FOR SCHOOL ADMIN REQUESTS PAGE
+   ========================================================================== */
+[data-theme='light'] .school-admin-req-admin-badge {
+    background: #ffe4e6;
+    border-color: #f43f5e;
+    color: #be123c;
+}
+
+[data-theme='light'] .school-admin-req-alert-error {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #b91c1c;
+}
+
+[data-theme='light'] .school-admin-req-card-date {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #475569;
+}

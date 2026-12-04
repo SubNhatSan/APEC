@@ -65,23 +65,23 @@ const LandingPage = () => {
     const processSteps = [
         {
             num: '01',
-            title: 'Khám phá thế giới trò chơi tương tác',
-            desc: 'Lựa chọn môn học yêu thích từ Toán học, Vật lí, Hóa học đến Lịch sử, Ngoại ngữ. Tương tác trực tiếp với bản đồ phiêu lưu RPG trực quan sinh động và cuốn hút.'
+            title: 'Lựa chọn học liệu từ Thư viện hoặc Lớp học',
+            desc: 'Truy cập kho bộ câu hỏi công khai thuộc nhiều môn học như Toán học, Vật lý, Hóa học, Sinh học, Lịch sử, Tiếng Anh hoặc tham gia phòng bài tập do giáo viên khởi tạo bằng mã lớp.'
         },
         {
             num: '02',
-            title: 'Vượt qua thử thách câu hỏi theo thời gian thực',
-            desc: 'Rèn luyện tốc độ xử lý và phản xạ tư duy qua từng câu hỏi trắc nghiệm tương tác với hệ thống tính giờ, âm thanh và phản hồi kết quả tức thì.'
+            title: 'Làm bài trắc nghiệm trong không gian trò chơi trực quan',
+            desc: 'Tương tác trực tiếp trên giao diện trò chơi tích hợp sẵn, trả lời hệ thống câu hỏi trắc nghiệm có tính giờ và nhận thông báo kết quả đúng sai ngay sau mỗi lượt chọn.'
         },
         {
             num: '03',
-            title: 'Mở khóa huy hiệu & tích lũy điểm kinh nghiệm',
-            desc: 'Nhận phân tích đáp án chi tiết, tích lũy điểm số, thăng cấp thứ hạng hồ sơ cá nhân và sở hữu bộ sưu tập huy hiệu thành tích độc đáo.'
+            title: 'Ghi nhận điểm số và theo dõi Bảng xếp hạng',
+            desc: 'Kết quả điểm số và thời gian hoàn thành được lưu trữ tự động vào lịch sử hoạt động tại Hồ sơ cá nhân, đồng thời cập nhật trên Bảng xếp hạng chung và Bảng xếp hạng tuần.'
         },
         {
             num: '04',
-            title: 'Xếp hạng & so tài cùng bạn bè trong trường lớp',
-            desc: 'Tham gia Thử thách tuần, tranh tài điểm số trên Bảng xếp hạng toàn quốc hoặc tham gia lớp học cùng thầy cô và bạn bè qua mã lớp.'
+            title: 'Biên soạn đề thi, quản lý lớp và cộng đồng trường',
+            desc: 'Sử dụng Studio để khởi tạo bộ câu hỏi, nhập dữ liệu nhanh từ tệp CSV/Excel, xuất học liệu định dạng PDF/Excel và chia sẻ trong không gian Lớp học hoặc Cộng đồng Trường.'
         }
     ];
 
@@ -234,15 +234,15 @@ const LandingPage = () => {
                 <div className="section-container">
                     <div className="hero-content-block">
                         <h1 className="hero-title">
-                            Khởi đầu chuyến phiêu lưu chinh phục tri thức
+                            Nền tảng học tập kết hợp trò chơi trắc nghiệm trực tuyến
                         </h1>
                         <p className="hero-subtitle">
-                            Nền tảng học tập kết hợp trò chơi hóa - Chinh phục tri thức qua từng màn chơi. Vừa chơi game, vừa rèn luyện tư duy, mở khóa huy hiệu và đồng hành cùng bạn bè trong lớp học!
+                            Giải pháp hỗ trợ học sinh ôn luyện kiến thức đa môn học qua giao diện trò chơi tương tác, đồng thời cung cấp công cụ biên soạn bộ câu hỏi, quản lý lớp học và kết nối cộng đồng trường học dành cho giáo viên.
                         </p>
                         <div className="hero-actions">
                             <button className="btn-codedex-primary" onClick={() => navigate(user ? '/game' : '/login?mode=register')}>
                                 <Gamepad2 size={20} />
-                                <span>Bắt đầu chơi ngay</span>
+                                <span>Bắt đầu làm bài</span>
                             </button>
                             <button className="btn-codedex-secondary" onClick={() => navigate('/register/teacher')}>
                                 <GraduationCap size={20} />
@@ -259,7 +259,7 @@ const LandingPage = () => {
                     <div className="positivus-section-header">
                         <span className="positivus-section-badge">Quy Trình</span>
                         <p className="positivus-section-desc">
-                            4 bước đơn giản để rèn luyện tư duy phản xạ và chinh phục điểm số cao cùng EasyLearn.
+                            Quy trình 4 bước giúp người học và giáo viên khai thác hiệu quả hệ thống học liệu và trò chơi trắc nghiệm trên EasyLearn.
                         </p>
                     </div>
 
@@ -298,9 +298,9 @@ const LandingPage = () => {
             <section className="weekly-challenges-section" id="weekly">
                 <div className="section-container">
                     <div className="positivus-section-header">
-                        <span className="positivus-section-badge">Thử Thách Tuần</span>
+                        <span className="positivus-section-badge">Bộ Đề Theo Tuần</span>
                         <p className="positivus-section-desc">
-                            Các bộ đề thử thách được cập nhật định kỳ mỗi tuần để người chơi rèn luyện tư duy logic và tranh tài trên Bảng xếp hạng toàn quốc.
+                            Hệ thống bộ câu hỏi chuyên đề cập nhật theo tuần nhằm hỗ trợ người học kiểm tra kiến thức tổng hợp và ghi nhận thành tích trên Bảng xếp hạng tuần.
                         </p>
                         <Link to="/leaderboard" className="positivus-section-link">
                             <Trophy size={16} />
@@ -381,9 +381,9 @@ const LandingPage = () => {
             <section className="catalog-section" id="catalog">
                 <div className="section-container">
                     <div className="positivus-section-header">
-                        <span className="positivus-section-badge">Bộ Câu Hỏi</span>
+                        <span className="positivus-section-badge">Thư Viện Đề Thi</span>
                         <p className="positivus-section-desc">
-                            Hàng trăm bộ đề trắc nghiệm tương tác miễn phí từ các môn học do APEC Group và các thầy cô giáo biên soạn chuẩn mực.
+                            Tổng hợp các bộ câu hỏi mặc định từ APEC Group cùng nguồn học liệu trắc nghiệm do cộng đồng giáo viên và học sinh biên soạn, chia sẻ công khai.
                         </p>
                     </div>
 
@@ -507,19 +507,19 @@ const LandingPage = () => {
                     <div className="positivus-cta-banner">
                         <div className="positivus-cta-banner-left">
                             <h3 className="positivus-cta-banner-title">
-                                Sáng tạo bộ đề thi của riêng bạn
+                                Biên soạn học liệu và quản lý lớp học đồng bộ
                             </h3>
                             <p className="positivus-cta-banner-desc">
-                                Dễ dàng tạo bộ câu hỏi trong Studio, xuất ra file PDF hoặc Excel chuyên nghiệp chỉ với 1 click, cấp mã lớp 8 ký tự cho học sinh tham gia và theo dõi tiến độ học tập toàn diện.
+                                Khởi tạo câu hỏi tại Studio hoặc nhập nhanh từ tệp CSV/Excel, xuất đề thi định dạng PDF/Excel, tạo lớp học với mã mời 8 ký tự và quản lý danh sách học sinh, giáo viên cùng kết quả các phiên làm bài trực quan.
                             </p>
                             <div className="positivus-cta-banner-actions">
                                 <button className="btn-positivus-dark" onClick={() => navigate('/studio')}>
                                     <FolderPlus size={18} />
-                                    <span>Vào Studio tạo bộ đề</span>
+                                    <span>Mở Studio biên soạn đề</span>
                                 </button>
                                 <button className="btn-positivus-outline" onClick={() => navigate('/register/teacher')}>
                                     <Users size={18} />
-                                    <span>Đăng ký làm giáo viên</span>
+                                    <span>Đăng ký tài khoản Giáo viên</span>
                                 </button>
                             </div>
                         </div>
@@ -539,9 +539,9 @@ const LandingPage = () => {
             <section className="features-spotlight-section">
                 <div className="section-container">
                     <div className="positivus-section-header">
-                        <span className="positivus-section-badge">Trò Chơi Hóa</span>
+                        <span className="positivus-section-badge">Học Tập Tương Tác</span>
                         <p className="positivus-section-desc">
-                            Biến bài học trắc nghiệm truyền thống thành chuyến phiêu lưu sinh động với bản đồ tương tác và đồ họa pixel cuốn hút.
+                            Kết hợp hình thức kiểm tra trắc nghiệm với môi trường trò chơi trực tuyến nhằm tăng sự tập trung và hứng thú ôn tập cho người học.
                         </p>
                     </div>
 
@@ -550,7 +550,7 @@ const LandingPage = () => {
                             <div className="feature-game-showcase">
                                 <img 
                                     src={gameLearningMapImg} 
-                                    alt="Bản đồ trò chơi học tập tương tác" 
+                                    alt="Giao diện trò chơi học tập tương tác" 
                                     className="feature-game-img" 
                                 />
                             </div>
@@ -558,23 +558,23 @@ const LandingPage = () => {
 
                         <div className="feature-text">
                             <h3 className="feature-heading">
-                                Rèn luyện phản xạ với thế giới trò chơi học tập sinh động
+                                Hỗ trợ làm bài cá nhân và tổ chức phòng thi trực tiếp cho lớp học
                             </h3>
                             <p className="feature-description">
-                                Học sinh tương tác trực tiếp với thế giới trò chơi, vượt qua các thử thách câu hỏi theo thời gian thực để rèn luyện phản xạ tư duy nhanh nhạy và ghi nhớ kiến thức tự nhiên, sâu sắc.
+                                Hệ thống tích hợp trò chơi ngay trên trình duyệt, cho phép học sinh tự luyện tập với bất kỳ bộ câu hỏi nào trong thư viện hoặc tham gia phòng thi chung do giáo viên điều phối.
                             </p>
                             <ul className="feature-perks">
                                 <li>
                                     <CheckCircle2 size={18} className="perk-check" />
-                                    <span>Khám phá các vùng đất tri thức với bản đồ tương tác và đồ họa pixel cuốn hút.</span>
+                                    <span>Tương tác trực quan ngay trên trình duyệt web mà không cần cài đặt phần mềm bổ sung.</span>
                                 </li>
                                 <li>
                                     <CheckCircle2 size={18} className="perk-check" />
-                                    <span>Rèn luyện tốc độ xử lý và phản xạ tư duy qua từng câu hỏi tương tác trực quan.</span>
+                                    <span>Hỗ trợ chế độ luyện tập đơn lẻ, thử thách theo tuần và phòng làm bài chung gắn với mã lớp học.</span>
                                 </li>
                                 <li>
                                     <CheckCircle2 size={18} className="perk-check" />
-                                    <span>Nhận phản hồi đáp án và phân tích bài học rõ ràng ngay khi hoàn thành thử thách.</span>
+                                    <span>Tự động thống kê điểm số, thời gian hoàn thành và lưu lịch sử chi tiết cho học sinh và giáo viên quản lý lớp.</span>
                                 </li>
                             </ul>
                         </div>
@@ -594,7 +594,7 @@ const LandingPage = () => {
                                 <span className="brand-name">EasyLearn</span>
                             </div>
                             <p className="footer-tagline">
-                                Nền tảng học tập kết hợp trò chơi hóa - Chinh phục tri thức qua từng màn chơi.
+                                Nền tảng học tập và ôn luyện trắc nghiệm tương tác hỗ trợ học sinh, giáo viên và cộng đồng trường học.
                             </p>
                         </div>
 

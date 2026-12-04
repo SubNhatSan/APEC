@@ -249,7 +249,7 @@ const StudentClassesPage = () => {
                                 </div>
                             </div>
                             <div className="student-classes-stat-tile">
-                                <div className="student-classes-stat-tile-icon" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399' }}>
+                                <div className="student-classes-stat-tile-icon" style={{ background: 'rgba(16, 185, 129, 0.15)', color: 'var(--sc-emerald, #059669)' }}>
                                     <BookOpen size={20} />
                                 </div>
                                 <div className="student-classes-stat-tile-info">
