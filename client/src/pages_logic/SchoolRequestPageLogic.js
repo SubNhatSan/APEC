@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import api from '../utils/api';
 import { toast } from '../utils/toast';
 import { useNavigate } from 'react-router-dom';
 
@@ -39,7 +39,7 @@ export const SchoolRequestPageLogic = () => {
         setError('');
         setIsSubmitting(true);
         try {
-            await axios.post('http://localhost:5000/api/school-requests', formData, {
+            await api.post('/api/school-requests', formData, {
                 headers: { token: currentUser.accessToken }
             });
             toast.success('Đã gửi đơn đề xuất thành lập cộng đồng trường đến Ban Quản Trị.');

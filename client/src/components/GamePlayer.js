@@ -1,28 +1,25 @@
 import React, { useEffect, useRef, useCallback } from 'react';
+import api from '../utils/api';
 import { toast } from '../utils/toast';
 
 const GamePlayer = ({ username }) => {
   const iframeRef = useRef(null);
 
   const saveScoreToBackend = useCallback(async (score) => {
-    await fetch('http://localhost:5000/api/save-score', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, score })
-    });
+    await api.post('/api/save-score', { username, score });
     toast.success("Đã lưu điểm số của bạn!");
   }, [username]);
   
   const fetchQuestionsAndSendToGame = useCallback(async () => {
-    const res = await fetch('http://localhost:5000/api/questions');
-    const questions = await res.json();
+    const res = await api.get('/api/questions');
+    const questions = res.data;
     
     // Gửi dữ liệu vào trong Iframe (cho Godot nhận)
-    if (iframeRef.current) {
+    if (iframeRef.current && iframeRef.current.contentWindow) {
         iframeRef.current.contentWindow.postMessage({
             type: 'LOAD_QUESTIONS',
             data: questions
-        }, '*');
+        }, window.location.origin);
     }
   }, []);
 
