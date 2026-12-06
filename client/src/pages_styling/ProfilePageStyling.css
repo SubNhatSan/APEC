@@ -6,10 +6,8 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 /* --- 1. THEME TOKENS --- */
-:root {
-    --font-main: "Iosevka Charon Mono", monospace, 'Plus Jakarta Sans', sans-serif;
-
-    /* Light Theme (Positivus Clean Neo-Brutalist) */
+.profile-wrapper {
+        /* Light Theme (Positivus Clean Neo-Brutalist) */
     --bg-page: #ffffff;
     --bg-surface: #ffffff;
     --bg-surface-elevated: #f8fafc;
@@ -48,19 +46,19 @@
     --transition-fast: 0.15s ease;
 }
 
-[data-theme='dark'] {
+[data-theme='dark'] .profile-wrapper {
     --bg-page: #070a13;
     --bg-surface: #121826;
     --bg-surface-elevated: #161f36;
     --bg-surface-hover: #1f2b4a;
 
     --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
     --text-inverse: #0f172a;
 
     --border-main: #2d3b55;
-    --border-subtle: #1e293b;
+    --border-subtle: #334155;
     --border-strong: #334155;
     --border-focus: #38bdf8;
 
@@ -1134,4 +1132,21 @@
         width: 100%;
         justify-content: center;
     }
+}
+
+
+/* ==========================================================================
+   DARK MODE SPECIFICITY REFINEMENTS FOR PROFILE PAGE
+   ========================================================================== */
+[data-theme='dark'] .btn-profile-secondary-action:hover {
+    background-color: #1e293b;
+    border-color: #38bdf8;
+    color: #38bdf8;
+    box-shadow: 0 4px 0 #050811;
+}
+
+[data-theme='dark'] .section-head-icon.icon-gold-badge {
+    background-color: rgba(245, 158, 11, 0.2);
+    border-color: #fbbf24;
+    color: #fbbf24;
 }

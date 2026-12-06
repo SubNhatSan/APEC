@@ -140,23 +140,36 @@ router.post('/reset-password', async (req, res) => {
 
 // ĐĂNG KÝ
 router.post('/register', async (req, res) => {
-    const { username, password, role = 'user' } = req.body;
+    const { username, email, password, role = 'user' } = req.body;
+    const trimmedUsername = typeof username === 'string' ? username.trim() : '';
+    const normalizedEmail = typeof email === 'string' ? email.trim().toLowerCase() : '';
 
-    if (typeof username !== 'string' || typeof password !== 'string' || username.length < 6 || password.length < 6) {
+    if (!trimmedUsername || typeof password !== 'string' || trimmedUsername.length < 6 || password.length < 6) {
         return res.status(400).json("Tài khoản và mật khẩu phải có ít nhất 6 ký tự!");
     }
     if (!['user', 'teacher'].includes(role)) {
         return res.status(400).json("Vai trò đăng ký không hợp lệ!");
     }
+    if (normalizedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        return res.status(400).json("Địa chỉ email không hợp lệ!");
+    }
 
     try {
+        if (normalizedEmail) {
+            const existingEmailUser = await findUserByEmail(normalizedEmail);
+            if (existingEmailUser) {
+                return res.status(400).json("Địa chỉ email này đã được đăng ký cho tài khoản khác!");
+            }
+        }
+
         // Tạo muối (salt) và băm mật khẩu
         const salt = await bcrypt.genSalt(10);
         const hashedPassword = await bcrypt.hash(req.body.password, salt);
 
-        // Lưu user với mật khẩu đã băm
+        // Lưu user với mật khẩu đã băm và email
         const newUser = new User({
-            username,
+            username: trimmedUsername,
+            email: normalizedEmail,
             password: hashedPassword,
             role,
         });

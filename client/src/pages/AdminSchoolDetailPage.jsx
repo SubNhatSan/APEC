@@ -13,18 +13,15 @@ import {
     ExternalLink, 
     Clock, 
     AlertCircle, 
-    Loader2,
-    Sun,
-    Moon
+    Loader2
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AdminSchoolDetailPageLogic } from '../pages_logic/AdminSchoolDetailPageLogic';
-import { useDarkMode } from '../pages_logic/useDarkMode';
+import Navbar from '../components/Navbar';
 import '../pages_styling/AdminSchoolDetailStyling.css';
 
 const AdminSchoolDetailPage = () => {
     const { dashboard, isLoading, error, navigate } = AdminSchoolDetailPageLogic();
-    const { isDark, toggleTheme } = useDarkMode();
 
     const formatDate = (dateString, includeTime = false) => {
         if (!dateString) return '';
@@ -54,7 +51,9 @@ const AdminSchoolDetailPage = () => {
 
     if (isLoading) {
         return (
-            <main className="admin-school-detail-root">
+            <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+                <Navbar activePage="admin" />
+                <main className="admin-school-detail-root" style={{ flex: 1 }}>
                 <div className="admin-school-detail-inner">
                     <div className="admin-sd-loading-box">
                         <Loader2 size={38} className="admin-sd-spinner" color="var(--asd-cyan)" />
@@ -67,12 +66,15 @@ const AdminSchoolDetailPage = () => {
                     </div>
                 </div>
             </main>
+            </div>
         );
     }
 
     if (!dashboard) {
         return (
-            <main className="admin-school-detail-root">
+            <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+                <Navbar activePage="admin" />
+                <main className="admin-school-detail-root" style={{ flex: 1 }}>
                 <div className="admin-school-detail-inner">
                     <div className="admin-sd-alert-error" role="alert">
                         <AlertCircle size={20} />
@@ -87,13 +89,16 @@ const AdminSchoolDetailPage = () => {
                     </button>
                 </div>
             </main>
+            </div>
         );
     }
 
     const { school, stats, manager, members, announcements, sharedQuestionSets, classes } = dashboard;
 
     return (
-        <main className="admin-school-detail-root">
+            <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+                <Navbar activePage="admin" />
+                <main className="admin-school-detail-root" style={{ flex: 1 }}>
             <div className="admin-school-detail-inner">
                 {/* TOP NAVIGATION / HUD */}
                 <div className="admin-sd-top-nav">
@@ -110,16 +115,7 @@ const AdminSchoolDetailPage = () => {
                             <span>Bảng điều khiển Quản trị viên</span>
                         </div>
                     </div>
-                    <button 
-                        type="button" 
-                        className="admin-sd-theme-btn" 
-                        onClick={toggleTheme} 
-                        title={isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối"} 
-                        aria-label="Toggle Theme"
-                    >
-                        {isDark ? <Sun size={18} /> : <Moon size={18} />}
-                    </button>
-                </div>
+                    </div>
 
                 {/* HERO HEADER */}
                 <header className="admin-sd-hero">
@@ -445,6 +441,7 @@ const AdminSchoolDetailPage = () => {
                 </section>
             </div>
         </main>
+            </div>
     );
 };
 

@@ -193,15 +193,6 @@ const ProfilePage = () => {
                                 </div>
                                 <h3>Thông Tin Cá Nhân</h3>
                             </div>
-                            <button 
-                                type="button" 
-                                className="btn-open-password-sub"
-                                onClick={() => setIsPasswordModalOpen(true)}
-                                title="Mở bảng đổi mật khẩu"
-                            >
-                                <KeyRound size={15} />
-                                <span>Đổi mật khẩu</span>
-                            </button>
                         </div>
 
                         {profileMessage.text && (

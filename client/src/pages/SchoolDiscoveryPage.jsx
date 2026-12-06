@@ -94,7 +94,7 @@ const SchoolDiscoveryPage = () => {
                                     <div className="school-disc-card-body">
                                         <h3>{membership.school.name}</h3>
                                         <div className="school-disc-card-meta">
-                                            <span>Mã: <strong style={{ color: 'var(--sd-cyan-hover)' }}>{membership.school.abbreviation}</strong></span>
+                                            <span>Mã: <strong style={{ color: 'var(--sd-cyan-text)' }}>{membership.school.abbreviation}</strong></span>
                                             <span>·</span>
                                             <span>Vai trò: <strong>{membership.communityRole === 'community_manager' ? `Quản trị viên · ${roleLabel}` : roleLabel}</strong></span>
                                         </div>
@@ -184,7 +184,7 @@ const SchoolDiscoveryPage = () => {
                                             <div className="school-disc-card-meta">
                                                 {school.location && (
                                                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                                        <MapPin size={13} color="var(--sd-cyan)" /> {school.location}
+                                                        <MapPin size={13} color="var(--sd-cyan-text)" /> {school.location}
                                                     </span>
                                                 )}
                                             </div>
@@ -238,13 +238,13 @@ const SchoolDiscoveryPage = () => {
                     <section className="school-disc-modal" role="dialog" aria-modal="true" aria-labelledby="join-school-title">
                         <div className="school-disc-modal-header">
                             <div>
-                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: 'var(--sd-cyan)', textTransform: 'uppercase' }}>
+                                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: 'var(--sd-cyan-text)', textTransform: 'uppercase' }}>
                                     <School size={13} /> Gia nhập cộng đồng trường
                                 </div>
                                 <h2 id="join-school-title">{selectedSchool.name}</h2>
                                 {selectedSchool.location && (
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12.5px', color: 'var(--sd-text-muted)', marginTop: '4px' }}>
-                                        <MapPin size={13} color="var(--sd-cyan)" /> {selectedSchool.location}
+                                        <MapPin size={13} color="var(--sd-cyan-text)" /> {selectedSchool.location}
                                     </div>
                                 )}
                             </div>
@@ -313,7 +313,7 @@ const SchoolDiscoveryPage = () => {
                             )}
 
                             <p className="school-disc-modal-note">
-                                <ShieldCheck size={14} color="var(--sd-cyan)" style={{ verticalAlign: 'text-bottom', marginRight: '4px' }} />
+                                <ShieldCheck size={14} color="var(--sd-cyan-text)" style={{ verticalAlign: 'text-bottom', marginRight: '4px' }} />
                                 Yêu cầu tham gia được xét duyệt nhanh chóng để bảo đảm kết nối an toàn trong nội bộ trường.
                             </p>
 

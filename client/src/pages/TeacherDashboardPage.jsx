@@ -262,14 +262,14 @@ const TeacherDashboardPage = () => {
                                         <div className="teacher-dash-card-footer">
                                             {hasCode ? (
                                                 <div 
-                                                    className="teacher-dash-code-badge"
+                                                    className={`teacher-dash-code-badge ${isCopied ? 'is-copied' : ''}`}
                                                     title="Bấm để sao chép mã mời học sinh"
                                                     onClick={(e) => handleCopyCode(e, classItem.classCode)}
                                                 >
                                                     {isCopied ? (
                                                         <>
-                                                            <Check size={13} color="#10b981" />
-                                                            <span style={{ color: '#10b981' }}>ĐÃ SAO CHÉP</span>
+                                                            <Check size={13} />
+                                                            <span>ĐÃ SAO CHÉP</span>
                                                         </>
                                                     ) : (
                                                         <>

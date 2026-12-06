@@ -7,7 +7,7 @@ import React from 'react';
 
 export const IsometricSpaceLineArt = ({ variant }) => {
     const isBlue = variant === 'blue';
-    const border = '#191a23';
+    const border = isBlue ? '#191a23' : 'var(--bento-svg-stroke, #191a23)';
     
     // Màu sắc tương ứng với nền card
     const planetFill = isBlue ? '#ffffff' : '#e0f2fe';
@@ -55,7 +55,7 @@ export const IsometricSpaceLineArt = ({ variant }) => {
 
 export const IsometricOceanLineArt = ({ variant }) => {
     const isBlue = variant === 'blue';
-    const border = '#191a23';
+    const border = isBlue ? '#191a23' : 'var(--bento-svg-stroke, #191a23)';
 
     // Màu sắc tương ứng với nền card
     const subHull = isBlue ? '#ffffff' : '#e0f2fe';
@@ -102,7 +102,7 @@ export const IsometricOceanLineArt = ({ variant }) => {
 
 export const IsometricAILineArt = ({ variant }) => {
     const isBlue = variant === 'blue';
-    const border = '#191a23';
+    const border = isBlue ? '#191a23' : 'var(--bento-svg-stroke, #191a23)';
 
     // Màu sắc tương ứng với nền card
     const cpuTop = isBlue ? '#ffffff' : '#e0f2fe';
@@ -159,7 +159,7 @@ export const IsometricAILineArt = ({ variant }) => {
 
 export const IsometricTrophyLineArt = ({ variant }) => {
     const isBlue = variant === 'blue';
-    const border = '#191a23';
+    const border = isBlue ? '#191a23' : 'var(--bento-svg-stroke, #191a23)';
 
     // Màu sắc tương ứng với nền card
     const podiumTop = isBlue ? '#ffffff' : '#e0f2fe';

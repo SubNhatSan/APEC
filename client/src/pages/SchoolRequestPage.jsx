@@ -12,18 +12,14 @@ import {
     Send, 
     AlertCircle, 
     Sparkles, 
-    ShieldCheck,
-    Sun,
-    Moon 
+    ShieldCheck
 } from 'lucide-react';
 import { SchoolRequestPageLogic } from '../pages_logic/SchoolRequestPageLogic';
 import Navbar from '../components/Navbar';
-import { useDarkMode } from '../pages_logic/useDarkMode';
 import '../pages_styling/SchoolRequestStyling.css';
 
 const SchoolRequestPage = () => {
     const { formData, setFormData, error, isSubmitting, handleSubmit, navigate } = SchoolRequestPageLogic();
-    const { isDark, toggleTheme } = useDarkMode();
     const updateField = (field, value) => setFormData((current) => ({ ...current, [field]: value }));
 
     return (
@@ -41,15 +37,6 @@ const SchoolRequestPage = () => {
                         <ArrowLeft size={16} /> Danh sách Trường
                     </button>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <button 
-                            type="button" 
-                            className="school-req-theme-btn" 
-                            onClick={toggleTheme} 
-                            title={isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối"} 
-                            aria-label="Toggle Theme"
-                        >
-                            {isDark ? <Sun size={18} /> : <Moon size={18} />}
-                        </button>
                         <div className="school-req-badge">
                             <Sparkles size={14} />
                             <span>School Community</span>
@@ -82,7 +69,7 @@ const SchoolRequestPage = () => {
                         <div className="school-req-grid">
                             <div className="school-req-field">
                                 <label className="school-req-label">
-                                    <School size={15} color="var(--sr-cyan)" />
+                                    <School size={15} color="var(--sr-cyan-text)" />
                                     <span>Tên trường học</span>
                                 </label>
                                 <div className="school-req-input-box">
@@ -117,7 +104,7 @@ const SchoolRequestPage = () => {
                         <div className="school-req-grid">
                             <div className="school-req-field">
                                 <label className="school-req-label">
-                                    <UserCheck size={15} color="var(--sr-cyan)" />
+                                    <UserCheck size={15} color="var(--sr-cyan-text)" />
                                     <span>Họ và tên người đại diện</span>
                                 </label>
                                 <div className="school-req-input-box">
@@ -150,7 +137,7 @@ const SchoolRequestPage = () => {
                         <div className="school-req-grid">
                             <div className="school-req-field">
                                 <label className="school-req-label">
-                                    <Mail size={15} color="var(--sr-cyan)" />
+                                    <Mail size={15} color="var(--sr-cyan-text)" />
                                     <span>Email liên hệ chính thức</span>
                                 </label>
                                 <div className="school-req-input-box">
@@ -183,7 +170,7 @@ const SchoolRequestPage = () => {
                         {/* ROW 4: THÀNH PHỐ / ĐỊA ĐIỂM */}
                         <div className="school-req-field">
                             <label className="school-req-label">
-                                <MapPin size={15} color="var(--sr-cyan)" />
+                                <MapPin size={15} color="var(--sr-cyan-text)" />
                                 <span>Thành phố / Tỉnh thành <small>(không bắt buộc)</small></span>
                             </label>
                             <div className="school-req-input-box">
@@ -198,7 +185,7 @@ const SchoolRequestPage = () => {
                         {/* ROW 5: MÔ TẢ NGẮN */}
                         <div className="school-req-field">
                             <label className="school-req-label">
-                                <FileText size={15} color="var(--sr-cyan)" />
+                                <FileText size={15} color="var(--sr-cyan-text)" />
                                 <span>Mô tả giới thiệu trường</span>
                             </label>
                             <div className="school-req-input-box school-req-textarea-box">
@@ -252,7 +239,7 @@ const SchoolRequestPage = () => {
 
                 {/* INFO TIP BANNER */}
                 <div className="school-req-tip">
-                    <ShieldCheck size={20} color="var(--sr-cyan)" style={{ flexShrink: 0, marginTop: '2px' }} />
+                    <ShieldCheck size={20} color="var(--sr-cyan-text)" style={{ flexShrink: 0, marginTop: '2px' }} />
                     <div>
                         <strong>Quy trình xét duyệt:</strong> Sau khi gửi yêu cầu, Ban Quản Trị sẽ xem xét thông tin trong vòng 24 - 48 giờ làm việc. Khi được phê duyệt, trường sẽ xuất hiện trên trang Khám Phá Cộng Đồng để thầy cô và học sinh có thể tham gia.
                     </div>

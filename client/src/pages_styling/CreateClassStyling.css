@@ -27,7 +27,7 @@
     --cc-cyan-hover: #38bdf8;
     --cc-cyan-shadow: #0369a1;
     
-    --cc-font: "Iosevka Charon Mono", monospace;
+    --cc-font: var(--font-main);
     
     min-height: 100vh;
     background-color: var(--cc-bg);
@@ -524,3 +524,13 @@
     color: #b45309;
 }
 
+
+
+/* ==========================================================================
+   LIGHT MODE CONTRAST FIXES FOR CREATE CLASS PAGE
+   ========================================================================== */
+[data-theme='light'] .create-class-alert-error {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #b91c1c;
+}

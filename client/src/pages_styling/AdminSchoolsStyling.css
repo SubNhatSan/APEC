@@ -41,7 +41,7 @@
     --as-rose-hover: #fb7185;
     --as-rose-shadow: #9f1239;
 
-    --as-font: "Iosevka Charon Mono", monospace;
+    --as-font: var(--font-main);
 
     min-height: 100vh;
     background-color: var(--as-bg);
@@ -840,3 +840,19 @@
     color: #475569;
 }
 
+
+
+/* ==========================================================================
+   LIGHT MODE CONTRAST FIXES FOR ADMIN SCHOOLS PAGE
+   ========================================================================== */
+[data-theme='light'] .admin-schools-admin-badge {
+    background: #ede9fe;
+    border-color: #8b5cf6;
+    color: #5b21b6;
+}
+
+[data-theme='light'] .admin-schools-alert-error {
+    background: #fef2f2;
+    border-color: #ef4444;
+    color: #b91c1c;
+}

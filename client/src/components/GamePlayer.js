@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useCallback } from 'react';
+import { toast } from '../utils/toast';
 
 const GamePlayer = ({ username }) => {
   const iframeRef = useRef(null);
@@ -9,7 +10,7 @@ const GamePlayer = ({ username }) => {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, score })
     });
-    alert("Đã lưu điểm số của bạn!");
+    toast.success("Đã lưu điểm số của bạn!");
   }, [username]);
   
   const fetchQuestionsAndSendToGame = useCallback(async () => {

@@ -7,7 +7,10 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
 
 .school-dash-root {
-    --sh-font: "Iosevka Charon Mono", monospace, 'Plus Jakarta Sans', sans-serif;
+    --sh-font: var(--font-main);
+    --sh-gold-text: #b45309;
+    --sh-cyan-text: #0284c7;
+    --sh-emerald-text: #047857;
 
     /* Light Mode Tokens (Positivus Clean Neo-Brutalist) */
     --sh-bg: #ffffff;
@@ -48,6 +51,9 @@
 }
 
 [data-theme='dark'] .school-dash-root {
+    --sh-gold-text: #fbbf24;
+    --sh-cyan-text: #38bdf8;
+    --sh-emerald-text: #34d399;
     --sh-bg: #070a13;
     --sh-surface: #121826;
     --sh-surface-hover: #1b263b;
@@ -528,7 +534,7 @@
     padding: 18px;
     margin-bottom: 24px;
     display: grid;
-    grid-template-columns: 2fr 1fr auto;
+    grid-template-columns: 2fr 1fr 1.5fr auto;
     gap: 12px;
 }
 
@@ -727,6 +733,123 @@
     }
 
     .school-dash-stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==========================================================================
+   MISSING SELECTORS & DARK/LIGHT CONTRAST REFINEMENTS FOR SCHOOL DASHBOARD
+   ========================================================================== */
+.school-dash-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 64px 20px;
+    color: var(--sh-text);
+    font-weight: 700;
+}
+
+.school-dash-spinner {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 3.5px solid rgba(14, 165, 233, 0.25);
+    border-top-color: #0284c7;
+    animation: shSpin 0.8s linear infinite;
+}
+
+@keyframes shSpin {
+    to { transform: rotate(360deg); }
+}
+
+.school-dash-btn-danger-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--sh-surface);
+    border: 1.5px solid var(--sh-border);
+    color: #dc2626;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--sh-shadow-sm);
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+}
+
+.school-dash-btn-danger-icon:hover {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #b91c1c;
+    transform: translateY(-1px);
+}
+
+[data-theme='dark'] .school-dash-btn-danger-icon {
+    color: #f87171;
+}
+
+[data-theme='dark'] .school-dash-btn-danger-icon:hover {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: #ef4444;
+    color: #fca5a5;
+}
+
+.school-dash-controls-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.school-dash-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.school-dash-item-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    flex: 1;
+}
+
+.school-dash-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.school-dash-member-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+}
+
+.school-dash-member-card {
+    justify-content: space-between;
+}
+
+[data-theme='dark'] .school-dash-back-btn:hover {
+    background: #1e293b;
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+[data-theme='dark'] .school-dash-select option {
+    background-color: #121826;
+    color: #f8fafc;
+}
+
+@media (max-width: 860px) {
+    .school-dash-create-class-form {
         grid-template-columns: 1fr;
     }
 }

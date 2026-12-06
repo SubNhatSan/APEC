@@ -16,14 +16,11 @@ import {
     GraduationCap, 
     Clock, 
     Calendar, 
-    ExternalLink,
-    Sun,
-    Moon
+    ExternalLink
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { SchoolDashboardLogic } from '../pages_logic/SchoolDashboardLogic';
-import { useDarkMode } from '../pages_logic/useDarkMode';
 import '../pages_styling/SchoolDashboardStyling.css';
 
 const SchoolDashboardPage = () => {
@@ -35,38 +32,43 @@ const SchoolDashboardPage = () => {
         deleteAnnouncement, removeMember, shareQuestionSet, unshareQuestionSet,
         createClass, deleteClass, openClass, joinClass, navigate
     } = SchoolDashboardLogic();
-    const { isDark, toggleTheme } = useDarkMode();
 
     if (isLoading) {
         return (
-            <main className="school-dash-root">
-                <div className="school-dash-inner">
-                    <div className="school-dash-loading">
-                        <div className="school-dash-spinner" />
-                        <span>Đang tải thông tin School Community...</span>
+            <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+                <Navbar activePage="schools" />
+                <main className="school-dash-root" style={{ flex: 1 }}>
+                    <div className="school-dash-inner">
+                        <div className="school-dash-loading">
+                            <div className="school-dash-spinner" />
+                            <span>Đang tải thông tin School Community...</span>
+                        </div>
                     </div>
-                </div>
-            </main>
+                </main>
+            </div>
         );
     }
 
     if (!dashboard) {
         return (
-            <main className="school-dash-root">
-                <div className="school-dash-inner">
-                    <div className="school-dash-alert-error" role="alert">
-                        <AlertCircle size={20} />
-                        <span>{error || 'Không thể mở School Community.'}</span>
+            <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+                <Navbar activePage="schools" />
+                <main className="school-dash-root" style={{ flex: 1 }}>
+                    <div className="school-dash-inner">
+                        <div className="school-dash-alert-error" role="alert">
+                            <AlertCircle size={20} />
+                            <span>{error || 'Không thể mở School Community.'}</span>
+                        </div>
+                        <button 
+                            type="button"
+                            className="school-dash-btn school-dash-btn-ghost" 
+                            onClick={() => navigate('/schools')}
+                        >
+                            <ArrowLeft size={16} /> Quay lại danh sách trường
+                        </button>
                     </div>
-                    <button 
-                        type="button"
-                        className="school-dash-btn school-dash-btn-ghost" 
-                        onClick={() => navigate('/schools')}
-                    >
-                        <ArrowLeft size={16} /> Quay lại danh sách trường
-                    </button>
-                </div>
-            </main>
+                </main>
+            </div>
         );
     }
 
@@ -88,15 +90,6 @@ const SchoolDashboardPage = () => {
                         <ArrowLeft size={16} /> Danh sách trường
                     </button>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <button 
-                            type="button" 
-                            className="school-dash-theme-btn" 
-                            onClick={toggleTheme} 
-                            title={isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối"} 
-                            aria-label="Toggle Theme"
-                        >
-                            {isDark ? <Sun size={18} /> : <Moon size={18} />}
-                        </button>
                         {isManager && (
                             <div className="school-dash-manager-badge">
                                 <ShieldCheck size={15} />
@@ -216,7 +209,7 @@ const SchoolDashboardPage = () => {
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                             <strong>{post.author?.fullName || post.author?.username}</strong>
                                             {isManager && (
-                                                <span style={{ fontSize: '11px', background: 'rgba(245, 158, 11, 0.15)', color: 'var(--sh-gold-hover)', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>
+                                                <span style={{ fontSize: '11px', background: 'rgba(245, 158, 11, 0.15)', color: 'var(--sh-gold-text)', padding: '2px 8px', borderRadius: '6px', fontWeight: 700 }}>
                                                     Ban Giám Hiệu
                                                 </span>
                                             )}
@@ -298,7 +291,7 @@ const SchoolDashboardPage = () => {
                             {sharedQuestionSets.filter((item) => item.questionSet).map((item) => (
                                 <article className="school-dash-item-row" key={item.questionSet._id}>
                                     <div className="school-dash-item-main">
-                                        <div className="school-dash-item-icon" style={{ background: 'rgba(245, 158, 11, 0.15)', borderColor: 'rgba(245, 158, 11, 0.35)', color: 'var(--sh-gold-hover)' }}>
+                                        <div className="school-dash-item-icon" style={{ background: 'rgba(245, 158, 11, 0.15)', borderColor: 'rgba(245, 158, 11, 0.35)', color: 'var(--sh-gold-text)' }}>
                                             <BookOpen size={20} />
                                         </div>
                                         <div className="school-dash-item-text">
@@ -451,7 +444,7 @@ const SchoolDashboardPage = () => {
                         <article className="school-dash-class-detail-card">
                             <div className="school-dash-section-header" style={{ marginBottom: '16px' }}>
                                 <div>
-                                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: 'var(--sh-cyan)' }}>
+                                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: 'var(--sh-cyan-text)' }}>
                                         <Calendar size={13} /> {selectedClass.semester || 'Lớp học'}
                                     </div>
                                     <h3 style={{ fontSize: '20px', fontWeight: 800, margin: '4px 0 0', color: 'var(--sh-text)' }}>
@@ -476,7 +469,7 @@ const SchoolDashboardPage = () => {
                             </p>
                             <p style={{ margin: '0 0 16px', color: 'var(--sh-text-muted)', fontSize: '13px' }}>
                                 {canViewClassCode && selectedClass.classCode ? (
-                                    <>Mã lớp mời: <strong style={{ color: 'var(--sh-gold-hover)' }}>{selectedClass.classCode}</strong> · </>
+                                    <>Mã lớp mời: <strong style={{ color: 'var(--sh-gold-text)' }}>{selectedClass.classCode}</strong> · </>
                                 ) : null}
                                 {selectedClass.studentCount} học sinh · {selectedClass.assignmentCount} bài tập
                             </p>
@@ -547,7 +540,7 @@ const SchoolDashboardPage = () => {
                             </div>
                             <h2>
                                 Thành viên cộng đồng
-                                <span style={{ marginLeft: '10px', fontSize: '12.5px', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.4)', color: '#34d399', padding: '2px 10px', borderRadius: '9999px', fontWeight: 800 }}>
+                                <span style={{ marginLeft: '10px', fontSize: '12.5px', background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.4)', color: 'var(--sh-emerald-text)', padding: '2px 10px', borderRadius: '9999px', fontWeight: 800 }}>
                                     {stats.members}
                                 </span>
                             </h2>

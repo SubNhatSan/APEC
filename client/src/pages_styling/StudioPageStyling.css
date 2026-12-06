@@ -3,13 +3,9 @@
    (Neo-Brutalist Creator Workshop, Interactive Quiz Workbench, Cyan & White)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Iosevka+Charon+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
-
 /* --- 1. THEME TOKENS --- */
 .studio-wrapper {
-    --font-main: "Iosevka Charon Mono", monospace;
-
-    /* Positivus Light Mode Palette */
+        /* Positivus Light Mode Palette */
     --bg-page: #ffffff;
     --bg-surface: #ffffff;
     --bg-surface-elevated: #f8fafc;
@@ -68,11 +64,11 @@
     --positivus-cyan-hover: #7dd3fc;
 
     --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
 
-    --border-strong: #2d3b55;
-    --border-subtle: #1e293b;
+    --border-strong: #475569;
+    --border-subtle: #334155;
 
     --shadow-card: 0 5px 0 #050811;
     --shadow-card-hover: 0 8px 0 #050811;
@@ -1103,6 +1099,7 @@
 }
 
 .btn-author-mode {
+    color: #191a23;
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -1289,4 +1286,109 @@
     font-size: 12.5px;
     font-weight: 700;
     color: #16a34a;
+}
+
+
+/* ==========================================================================
+   DARK MODE CONTRAST & MODAL REFINEMENTS FOR STUDIO PAGE
+   ========================================================================== */
+[data-theme='dark'] .q-option-snippet.is-correct-opt .opt-letter {
+    color: #0b0f19 !important;
+}
+
+[data-theme='dark'] .studio-wrapper .btn-modal-cancel,
+[data-theme='dark'] .btn-modal-cancel {
+    background-color: #161f36;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+[data-theme='dark'] .studio-wrapper .btn-modal-cancel:hover,
+[data-theme='dark'] .btn-modal-cancel:hover {
+    background-color: #1e293b;
+    border-color: #f87171;
+    color: #fca5a5;
+}
+
+[data-theme='dark'] .btn-author-mode {
+    background-color: #161f36;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+[data-theme='dark'] .btn-author-mode:hover {
+    background-color: #1e293b;
+    border-color: #38bdf8;
+    color: #f8fafc;
+}
+
+[data-theme='dark'] .btn-author-mode.active {
+    background-color: #38bdf8;
+    border-color: #7dd3fc;
+    color: #0b0f19;
+    box-shadow: 0 3px 0 #0284c7;
+}
+
+[data-theme='dark'] .target-q-preview-box {
+    background-color: rgba(56, 189, 248, 0.14);
+    border-color: #38bdf8;
+    color: #f8fafc;
+}
+
+[data-theme='dark'] .target-q-preview-box * {
+    color: #f8fafc;
+}
+
+[data-theme='dark'] .studio-tab-btn:hover:not(.active) {
+    background-color: #1e293b;
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+[data-theme='dark'] .btn-workshop-action:hover {
+    background-color: #1e293b;
+    border-color: #38bdf8;
+    color: #38bdf8;
+}
+
+[data-theme='dark'] .btn-workshop-action.btn-add-to-set {
+    background-color: #38bdf8;
+    border-color: #7dd3fc;
+    color: #0b0f19;
+}
+
+[data-theme='dark'] .btn-workshop-action.btn-add-to-set:hover {
+    background-color: #7dd3fc;
+    color: #0b0f19;
+}
+
+[data-theme='dark'] .btn-empty-create {
+    background-color: #38bdf8;
+    border-color: #7dd3fc;
+    color: #0b0f19;
+    box-shadow: 0 4px 0 #0284c7;
+}
+
+[data-theme='dark'] .q-num-badge,
+[data-theme='dark'] .option-letter-tag,
+[data-theme='dark'] .tab-counter-badge {
+    background-color: #1e293b;
+    border: 1px solid #38bdf8;
+    color: #7dd3fc;
+}
+
+[data-theme='dark'] .pill-toggle-btn {
+    background-color: #161f36;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+[data-theme='dark'] .workshop-topic-tag {
+    background-color: rgba(56, 189, 248, 0.16);
+    border-color: #38bdf8;
+    color: #7dd3fc;
+}
+
+[data-theme='dark'] .author-credit-pill {
+    color: #38bdf8;
 }

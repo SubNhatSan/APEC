@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useCallback, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import api from '../utils/api';
+import axios from 'axios';
+import { toast } from '../utils/toast';
 
 export const GamePageLogic = () => {
     const navigate = useNavigate();
@@ -164,11 +165,11 @@ export const GamePageLogic = () => {
                     }, window.location.origin);
                 }
             } else {
-                alert("Bộ câu hỏi này hiện chưa có câu hỏi nào!");
+                toast.warning("Bộ câu hỏi này hiện chưa có câu hỏi nào.");
             }
         } catch (err) {
             console.error("Lỗi đổi bộ đề:", err);
-            alert("Không thể tải bộ câu hỏi đã chọn!");
+            toast.error("Không thể tải bộ câu hỏi đã chọn.");
         }
     };
 

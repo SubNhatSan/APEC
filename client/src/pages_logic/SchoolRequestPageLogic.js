@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import api from '../utils/api';
+import axios from 'axios';
+import { toast } from '../utils/toast';
 import { useNavigate } from 'react-router-dom';
 
 const initialForm = {
@@ -41,7 +42,7 @@ export const SchoolRequestPageLogic = () => {
             await api.post('/api/school-requests', formData, {
                 headers: { token: currentUser.accessToken }
             });
-            alert('Đã gửi yêu cầu tạo School Community để admin xét duyệt.');
+            toast.success('Đã gửi đơn đề xuất thành lập cộng đồng trường đến Ban Quản Trị.');
             navigate('/');
         } catch (requestError) {
             setError(typeof requestError.response?.data === 'string'

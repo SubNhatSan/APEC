@@ -3,13 +3,9 @@
    (Neo-Brutalist 2-Column Grid, Interactive Button Hover Animation, Cyan & White)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Iosevka+Charon+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap');
-
 /* --- 1. THEME TOKENS --- */
-:root {
-    --font-main: "Iosevka Charon Mono", monospace;
-
-    /* Positivus Light Mode Palette */
+.library-wrapper {
+        /* Positivus Light Mode Palette */
     --bg-page: #ffffff;
     --bg-surface: #ffffff;
     --bg-surface-elevated: #f3f3f3;
@@ -44,27 +40,27 @@
     --transition-smooth: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-[data-theme='dark'] {
-    --bg-page: #070a13;
-    --bg-surface: #0e1424;
-    --bg-surface-elevated: #161f36;
-    --bg-surface-hover: #1f2b4a;
-    --bg-glass: rgba(14, 20, 36, 0.95);
+[data-theme='dark'] .library-wrapper {
+    --bg-page: #0b0f19;
+    --bg-surface: #162033;
+    --bg-surface-elevated: #1e293b;
+    --bg-surface-hover: #26354d;
+    --bg-glass: rgba(22, 32, 51, 0.95);
 
     --positivus-dark: #f8fafc;
-    --positivus-gray: #161f36;
-    --positivus-white: #0e1424;
+    --positivus-gray: #1e293b;
+    --positivus-white: #162033;
     --positivus-cyan: #38bdf8;
     --positivus-cyan-hover: #7dd3fc;
     --positivus-cyan-deep: #0ea5e9;
 
     --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
     --text-inverse: #0f172a;
 
-    --border-subtle: #1e293b;
-    --border-strong: #2d3b55;
+    --border-subtle: #334155;
+    --border-strong: #475569;
     --border-focus: #38bdf8;
 
     --shadow-sm: 0 2px 0 #050811;
@@ -2144,4 +2140,254 @@
 .btn-report-submit:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+}
+
+
+/* ==========================================================================
+   6. DARK MODE CONTRAST & HOVER REFINEMENTS FOR LIBRARY PAGE
+   ========================================================================== */
+[data-theme='dark'] .btn-modal-reset {
+    background-color: #161f36;
+    border-color: #334155;
+    color: #cbd5e1;
+}
+
+[data-theme='dark'] .btn-modal-reset:hover {
+    background-color: #1e293b;
+    border-color: #f87171;
+    color: #fca5a5;
+}
+
+[data-theme='dark'] .btn-action-like {
+    color: #fda4af;
+    border-color: #334155;
+}
+[data-theme='dark'] .btn-action-like:hover,
+[data-theme='dark'] .btn-action-like.liked {
+    background-color: rgba(244, 63, 94, 0.2) !important;
+    border-color: #fb7185 !important;
+    color: #fecdd3 !important;
+}
+
+[data-theme='dark'] .btn-action-save {
+    color: #7dd3fc;
+    border-color: #334155;
+}
+[data-theme='dark'] .btn-action-save:hover,
+[data-theme='dark'] .btn-action-save.saved {
+    background-color: rgba(56, 189, 248, 0.2) !important;
+    border-color: #38bdf8 !important;
+    color: #bae6fd !important;
+}
+
+[data-theme='dark'] .btn-action-copy {
+    color: #d8b4fe;
+    border-color: #334155;
+}
+[data-theme='dark'] .btn-action-copy:hover {
+    background-color: rgba(168, 85, 247, 0.22) !important;
+    border-color: #c084fc !important;
+    color: #f3e8ff !important;
+}
+
+[data-theme='dark'] .btn-action-excel {
+    color: #6ee7b7;
+    border-color: #334155;
+}
+[data-theme='dark'] .btn-action-excel:hover {
+    background-color: rgba(16, 185, 129, 0.2) !important;
+    border-color: #34d399 !important;
+    color: #a7f3d0 !important;
+}
+
+[data-theme='dark'] .btn-action-pdf {
+    color: #fca5a5;
+    border-color: #334155;
+}
+[data-theme='dark'] .btn-action-pdf:hover {
+    background-color: rgba(239, 68, 68, 0.2) !important;
+    border-color: #f87171 !important;
+    color: #fecaca !important;
+}
+
+[data-theme='dark'] .library-wrapper .filter-chip {
+    background-color: #161f36;
+    border-color: #334155;
+    color: #f8fafc;
+    box-shadow: 0 2px 0 #050811;
+}
+
+[data-theme='dark'] .library-wrapper .btn-clear-all-filters {
+    background-color: rgba(239, 68, 68, 0.18);
+    border-color: #ef4444;
+    color: #fca5a5;
+}
+
+[data-theme='dark'] .suggestion-pill:hover {
+    background-color: rgba(56, 189, 248, 0.18);
+    border-color: #38bdf8;
+    color: #7dd3fc;
+}
+
+[data-theme='dark'] .btn-empty-reset {
+    background-color: #38bdf8;
+    border-color: #38bdf8;
+    color: #0b0f19;
+    box-shadow: 0 4px 0 #0284c7;
+}
+
+[data-theme='dark'] .link-meta-leaderboard {
+    color: #38bdf8;
+}
+
+[data-theme='dark'] .weekly-apec-badge {
+    background-color: rgba(245, 158, 11, 0.2);
+    border-color: #fbbf24;
+    color: #fde68a;
+}
+
+[data-theme='dark'] .badge-math { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); }
+[data-theme='dark'] .badge-english { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.45); }
+[data-theme='dark'] .badge-history { background: rgba(245, 158, 11, 0.2); color: #fde68a; border-color: rgba(245, 158, 11, 0.45); }
+[data-theme='dark'] .badge-science { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.45); }
+[data-theme='dark'] .badge-literature { background: rgba(244, 63, 94, 0.2); color: #fda4af; border-color: rgba(244, 63, 94, 0.45); }
+[data-theme='dark'] .badge-other { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.4); }
+
+[data-theme='dark'] .author-avatar.author-avatar-apec {
+    background: #0ea5e9;
+    border-color: #7dd3fc;
+    color: #ffffff;
+}
+
+
+/* ==========================================================================
+   7. ANTI-SUNKEN DARK MODE ENHANCEMENTS FOR LIBRARY PAGE
+   ========================================================================== */
+[data-theme='dark'] .library-search-box {
+    background-color: #162033;
+    border-color: #475569;
+    box-shadow: 0 4px 0 #050811;
+}
+
+[data-theme='dark'] .library-search-icon {
+    color: #94a3b8;
+}
+
+[data-theme='dark'] .positivus-header-link {
+    background: #1e293b;
+    border-color: #38bdf8;
+    color: #7dd3fc;
+    box-shadow: 0 3px 0 #0284c7;
+}
+
+[data-theme='dark'] .positivus-header-link:hover {
+    background: #38bdf8;
+    border-color: #7dd3fc;
+    color: #0b0f19;
+    box-shadow: 0 5px 0 #0284c7;
+}
+
+[data-theme='dark'] .library-wrapper .hero-bento-card.variant-light {
+    background-color: #17223b;
+    border-color: #3b5278;
+}
+
+[data-theme='dark'] .library-wrapper .hero-bento-card.variant-light .bento-card-topic {
+    color: #cbd5e1;
+}
+
+[data-theme='dark'] .library-wrapper .hero-bento-card.variant-light .bento-title-highlight {
+    background-color: #38bdf8 !important;
+    color: #0b0f19 !important;
+}
+
+[data-theme='dark'] .library-wrapper .hero-bento-card.variant-blue .bento-title-highlight {
+    background-color: #ffffff !important;
+    color: #0c4a6e !important;
+}
+
+[data-theme='dark'] .set-card {
+    background-color: #162033;
+    border-color: #3b5278;
+    box-shadow: 0 5px 0 #050811;
+}
+
+[data-theme='dark'] .set-count-pill,
+[data-theme='dark'] .set-stat-pill {
+    background: #24324a;
+    border: 1px solid #475569;
+    color: #e2e8f0;
+}
+
+[data-theme='dark'] .author-anon-text {
+    color: #cbd5e1 !important;
+}
+
+[data-theme='dark'] .author-avatar.author-avatar-anon {
+    background: #334155;
+    border-color: #64748b;
+    color: #f8fafc;
+}
+
+[data-theme='dark'] .btn-card-report {
+    background-color: #1e293b;
+    border-color: #475569;
+    color: #e2e8f0;
+    box-shadow: 0 2px 0 #050811;
+}
+
+[data-theme='dark'] .btn-action-report {
+    background-color: #1e293b;
+    border-color: #475569;
+    color: #e2e8f0;
+}
+
+[data-theme='dark'] .btn-delete-card {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.55);
+}
+
+[data-theme='dark'] .link-meta-leaderboard {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #7dd3fc;
+}
+
+[data-theme='dark'] .link-meta-leaderboard:hover {
+    background: #38bdf8;
+    border-color: #7dd3fc;
+    color: #0b0f19;
+}
+
+[data-theme='dark'] .btn-library-filter-trigger {
+    background-color: #1e293b;
+    border-color: #475569;
+    color: #f8fafc;
+}
+
+[data-theme='dark'] .filter-count-badge {
+    background-color: #38bdf8;
+    color: #0b0f19;
+}
+
+[data-theme='dark'] .has-active-filters .filter-count-badge {
+    background-color: #0b0f19;
+    color: #38bdf8;
+}
+
+[data-theme='dark'] .active-filters-bar {
+    background-color: rgba(56, 189, 248, 0.12);
+    border-color: #38bdf8;
+}
+
+[data-theme='dark'] .filter-chip em {
+    color: #cbd5e1;
+}
+
+[data-theme='dark'] .suggestion-pill.selected {
+    background-color: #38bdf8 !important;
+    border-color: #7dd3fc !important;
+    color: #0b0f19 !important;
+    box-shadow: 0 2px 0 #0284c7 !important;
 }

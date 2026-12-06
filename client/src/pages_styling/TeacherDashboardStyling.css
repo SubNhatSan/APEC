@@ -9,7 +9,7 @@
     min-height: calc(100vh - 72px);
     background-color: var(--bg-page);
     color: var(--text-primary);
-    font-family: var(--font-main, "Iosevka Charon Mono", monospace);
+    font-family: var(--font-main);
     padding: 36px 24px 80px 24px;
     box-sizing: border-box;
     transition: background-color var(--transition-smooth), color var(--transition-smooth);
@@ -20,7 +20,7 @@
 .teacher-dash-root input,
 .teacher-dash-root textarea,
 .teacher-dash-root select {
-    font-family: var(--font-main, "Iosevka Charon Mono", monospace);
+    font-family: var(--font-main);
 }
 
 .teacher-dash-inner {
@@ -155,7 +155,7 @@
     font-size: clamp(28px, 3.2vw, 40px);
     font-weight: 900;
     margin: 0 0 12px 0;
-    letter-spacing: -1px;
+    letter-spacing: -0.4px;
     color: var(--text-primary);
     line-height: 1.2;
 }
@@ -394,7 +394,7 @@
     color: var(--text-primary);
     font-size: 14px;
     font-weight: 600;
-    font-family: var(--font-main, "Iosevka Charon Mono", monospace);
+    font-family: var(--font-main);
 }
 
 .teacher-dash-search-box input::placeholder {
@@ -714,4 +714,30 @@
     .teacher-dash-action-grid {
         grid-template-columns: 1fr;
     }
+}
+
+
+/* ==========================================================================
+   CONTRAST & COPIED STATE REFINEMENTS FOR TEACHER DASHBOARD
+   ========================================================================== */
+.teacher-dash-code-badge.is-copied {
+    background-color: #bbf7d0;
+    border-color: #15803d;
+    color: #065f46;
+}
+
+[data-theme='dark'] .teacher-dash-code-badge.is-copied {
+    background-color: rgba(16, 185, 129, 0.25);
+    border-color: #34d399;
+    color: #6ee7b7;
+}
+
+[data-theme='dark'] .teacher-dash-icon-cyan,
+[data-theme='dark'] .teacher-dash-empty-btn {
+    color: #0b0f19;
+}
+
+[data-theme='dark'] .teacher-dash-empty-btn:hover {
+    background-color: #7dd3fc;
+    color: #0b0f19;
 }

@@ -9,6 +9,7 @@ import {
     Sparkles, 
     ArrowLeft, 
     User, 
+    Mail,
     Lock, 
     Eye, 
     EyeOff, 
@@ -21,6 +22,7 @@ const RegisterPage = () => {
     const [selectedRole, setSelectedRole] = useState('user');
     const {
         username, setUsername, 
+        email, setEmail,
         password, setPassword,
         confirmPassword, setConfirmPassword, 
         error, handleRegister
@@ -48,6 +50,7 @@ const RegisterPage = () => {
 
                     <div className="nav-right">
                         <button 
+                            type="button"
                             className="theme-toggle-btn"
                             onClick={toggleTheme} 
                             title={isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối"}
@@ -133,6 +136,22 @@ const RegisterPage = () => {
                         </div>
 
                         <div className="input-group">
+                            <label htmlFor="reg-email">Địa chỉ Email</label>
+                            <div className="input-with-icon">
+                                <Mail size={18} className="input-lead-icon" />
+                                <input 
+                                    id="reg-email"
+                                    className="input-field"
+                                    type="email" 
+                                    placeholder="email@example.com (dùng để khôi phục mật khẩu)"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    required 
+                                />
+                            </div>
+                        </div>
+
+                        <div className="input-group">
                             <label htmlFor="reg-password">Mật khẩu</label>
                             <div className="input-with-icon">
                                 <Lock size={18} className="input-lead-icon" />
@@ -185,10 +204,6 @@ const RegisterPage = () => {
                             <span>Đăng ký ngay</span>
                         </button>
                     </form>
-
-                    <p className="auth-switch-prompt">
-                        Đã có tài khoản? <Link to="/login" className="auth-link">Đăng nhập</Link>
-                    </p>
                 </div>
             </div>
         </div>

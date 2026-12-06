@@ -10,6 +10,7 @@ import {
     Sparkles, 
     ArrowLeft, 
     User, 
+    Mail,
     Lock, 
     Eye, 
     EyeOff, 
@@ -45,6 +46,8 @@ const LoginPage = () => {
     const {
         username: registerUsername,
         setUsername: setRegisterUsername,
+        email: registerEmail,
+        setEmail: setRegisterEmail,
         password: registerPassword,
         setPassword: setRegisterPassword,
         confirmPassword,
@@ -94,6 +97,7 @@ const LoginPage = () => {
 
                     <div className="nav-right">
                         <button 
+                            type="button"
                             className="theme-toggle-btn"
                             onClick={toggleTheme} 
                             title={isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối"}
@@ -141,11 +145,11 @@ const LoginPage = () => {
                             <div className="auth-header">
                                 <div className="auth-pill-badge">
                                     <Sparkles size={13} />
-                                    <span>Gia nhập hành trình</span>
+                                    <span>Đăng ký thành viên</span>
                                 </div>
                                 <h1 className="auth-title">Tạo tài khoản mới</h1>
                                 <p className="auth-subtitle">
-                                    Trải nghiệm kho câu hỏi phong phú, thi đấu cùng bạn bè và mở khóa huy hiệu.
+                                    Khởi tạo tài khoản để truy cập thư viện bộ câu hỏi, tham gia lớp học và lưu trữ kết quả làm bài.
                                 </p>
                             </div>
 
@@ -198,6 +202,22 @@ const LoginPage = () => {
                                             placeholder="Tối thiểu 6 ký tự"
                                             value={registerUsername}
                                             onChange={(e) => setRegisterUsername(e.target.value)}
+                                            required
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="input-group">
+                                    <label htmlFor="register-email">Địa chỉ Email</label>
+                                    <div className="input-with-icon">
+                                        <Mail size={18} className="input-lead-icon" />
+                                        <input
+                                            id="register-email"
+                                            className="input-field"
+                                            type="email"
+                                            placeholder="email@example.com (dùng để khôi phục mật khẩu)"
+                                            value={registerEmail}
+                                            onChange={(e) => setRegisterEmail(e.target.value)}
                                             required
                                         />
                                     </div>
@@ -258,17 +278,6 @@ const LoginPage = () => {
                                     <span>Tạo tài khoản</span>
                                 </button>
                             </form>
-
-                            <p className="auth-switch-prompt">
-                                Đã có tài khoản?
-                                <button
-                                    type="button"
-                                    className="auth-switch-btn"
-                                    onClick={() => handleSwitchMode('login')}
-                                >
-                                    Đăng nhập ngay
-                                </button>
-                            </p>
                         </>
                     ) : (
                         <>
@@ -280,7 +289,7 @@ const LoginPage = () => {
                                 </div>
                                 <h1 className="auth-title">Đăng nhập EasyLearn</h1>
                                 <p className="auth-subtitle">
-                                    Tiếp tục hành trình học tập tương tác và tích lũy điểm thưởng.
+                                    Đăng nhập để tiếp tục ôn luyện kiến thức, quản lý bộ đề và tham gia các phiên làm bài cùng lớp học.
                                 </p>
                             </div>
 
@@ -352,17 +361,6 @@ const LoginPage = () => {
                                 <Gamepad2 size={19} />
                                 <span>Chơi ngay (Chế độ Khách)</span>
                             </button>
-
-                            <p className="auth-switch-prompt">
-                                Chưa có tài khoản?
-                                <button
-                                    type="button"
-                                    className="auth-switch-btn"
-                                    onClick={() => handleSwitchMode('register')}
-                                >
-                                    Đăng ký miễn phí
-                                </button>
-                            </p>
                         </>
                     )}
                 </div>

@@ -47,6 +47,7 @@ const ForgotPasswordPage = () => {
 
                     <div className="nav-right">
                         <button 
+                            type="button"
                             className="theme-toggle-btn"
                             onClick={toggleTheme} 
                             title={isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối"}

@@ -15,20 +15,17 @@ import {
     AlertCircle, 
     Loader2, 
     MapPin, 
-    Clock,
-    Sun,
-    Moon
+    Clock
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { AdminSchoolsPageLogic } from '../pages_logic/AdminSchoolsPageLogic';
-import { useDarkMode } from '../pages_logic/useDarkMode';
+import Navbar from '../components/Navbar';
 import '../pages_styling/AdminSchoolsStyling.css';
 
 const AdminSchoolsPage = () => {
     const {
         schools, search, page, pagination, isLoading, error, setPage, handleSearchChange, navigate
     } = AdminSchoolsPageLogic();
-    const { isDark, toggleTheme } = useDarkMode();
 
     const formatDate = (dateString) => {
         if (!dateString) return '';
@@ -45,7 +42,9 @@ const AdminSchoolsPage = () => {
     };
 
     return (
-        <main className="admin-schools-root">
+        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+            <Navbar activePage="admin" />
+            <main className="admin-schools-root" style={{ flex: 1 }}>
             <div className="admin-schools-inner">
                 {/* TOP NAVIGATION / HUD */}
                 <div className="admin-schools-top-nav">
@@ -64,15 +63,6 @@ const AdminSchoolsPage = () => {
                     </div>
 
                     <div className="admin-schools-nav-right">
-                        <button 
-                            type="button" 
-                            className="admin-schools-theme-btn" 
-                            onClick={toggleTheme} 
-                            title={isDark ? "Chuyển sang giao diện Sáng" : "Chuyển sang giao diện Tối"} 
-                            aria-label="Toggle Theme"
-                        >
-                            {isDark ? <Sun size={18} /> : <Moon size={18} />}
-                        </button>
                         <button 
                             type="button"
                             className="admin-schools-req-link"
@@ -318,7 +308,8 @@ const AdminSchoolsPage = () => {
                     </div>
                 </nav>
             </div>
-        </main>
+            </main>
+        </div>
     );
 };
 
