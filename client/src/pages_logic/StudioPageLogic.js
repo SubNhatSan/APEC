@@ -44,11 +44,9 @@ export const StudioPageLogic = () => {
     const [activeTab, setActiveTab] = useState('sets'); // 'sets' | 'questions' | 'saved' | 'ai'
 
     // =========================================================================
-    // AI ASSISTANT STATE (SLM Qwen2.5-7B-Instruct & VLM Qwen2-VL-7B-Instruct)
+    // AI ASSISTANT STATE
     // =========================================================================
     const [aiSubTab, setAiSubTab] = useState('similar'); // 'explain' | 'similar' | 'vision'
-    const [aiGatewayStatus, setAiGatewayStatus] = useState(null);
-    const [isCheckingAiStatus, setIsCheckingAiStatus] = useState(false);
     const [isAiBusy, setIsAiBusy] = useState(false);
     const [aiBusyMessage, setAiBusyMessage] = useState('');
 
@@ -82,7 +80,6 @@ export const StudioPageLogic = () => {
     const [aiGeneratedQuestions, setAiGeneratedQuestions] = useState([]);
     const [aiSelectedIndexes, setAiSelectedIndexes] = useState([]);
     const [aiTargetSetId, setAiTargetSetId] = useState('');
-    const [aiLastModelUsed, setAiLastModelUsed] = useState('');
     const [isSavingAiQuestions, setIsSavingAiQuestions] = useState(false);
 
     // Modals cho Sáng tạo gọn gàng
@@ -115,7 +112,6 @@ export const StudioPageLogic = () => {
         fetchQuestions();
         fetchMySets();
         fetchSavedSets();
-        fetchAiStatus();
         if (currentUser.role === 'teacher') fetchTeacherClasses();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [navigate]);
@@ -131,18 +127,6 @@ export const StudioPageLogic = () => {
         }).catch(() => {});
         return () => { isActive = false; };
     }, [currentUser]);
-
-    const fetchAiStatus = async () => {
-        setIsCheckingAiStatus(true);
-        try {
-            const res = await api.get('/api/ai/status');
-            setAiGatewayStatus(res.data || null);
-        } catch {
-            setAiGatewayStatus({ available: false, status: 'offline', mode: 'unknown' });
-        } finally {
-            setIsCheckingAiStatus(false);
-        }
-    };
 
     const fetchQuestions = async () => {
         try {
@@ -580,7 +564,7 @@ export const StudioPageLogic = () => {
             return;
         }
         setIsAiBusy(true);
-        setAiBusyMessage('Qwen2.5-7B-Instruct đang phân tích câu hỏi và viết lời giải thích...');
+        setAiBusyMessage('Đang phân tích câu hỏi và viết lời giải thích...');
         setAiExplainResult(null);
         try {
             const res = await api.post('/api/ai/explain-question', {
@@ -592,9 +576,7 @@ export const StudioPageLogic = () => {
                 headers: { token: currentUser.accessToken }
             });
             setAiExplainResult({ ...res.data, questionId: target._id });
-            setAiLastModelUsed(res.data?.model || '');
             toast.success("Đã sinh lời giải tự động!");
-            fetchAiStatus();
         } catch (err) {
             const msg = typeof err.response?.data === 'string'
                 ? err.response.data
@@ -656,7 +638,7 @@ export const StudioPageLogic = () => {
         }
         const seedObj = questions.find(q => String(q._id) === String(aiSimilarForm.seedQuestionId));
         setIsAiBusy(true);
-        setAiBusyMessage('Qwen2.5-7B-Instruct đang tạo các câu hỏi trắc nghiệm tương tự...');
+        setAiBusyMessage('Đang tạo các câu hỏi trắc nghiệm tương tự...');
         setAiVisionSummary('');
         try {
             const res = await api.post('/api/ai/generate-similar', {
@@ -672,9 +654,7 @@ export const StudioPageLogic = () => {
             const generated = Array.isArray(res.data?.questions) ? res.data.questions : [];
             setAiGeneratedQuestions(generated);
             setAiSelectedIndexes(generated.map((_, idx) => idx));
-            setAiLastModelUsed(res.data?.model || '');
             toast.success(`AI đã sinh ${generated.length} câu hỏi tương tự!`);
-            fetchAiStatus();
         } catch (err) {
             const msg = typeof err.response?.data === 'string'
                 ? err.response.data
@@ -751,7 +731,7 @@ export const StudioPageLogic = () => {
             return;
         }
         setIsAiBusy(true);
-        setAiBusyMessage('Đang chuyển sang mô hình VLM Qwen2-VL-7B-Instruct (tự động giải phóng Text model) để phân tích ảnh...');
+        setAiBusyMessage('Đang phân tích hình ảnh và tạo câu hỏi...');
         try {
             const res = await api.post('/api/ai/vision-questions', {
                 imageBase64: aiVisionForm.imageDataUrl,
@@ -767,9 +747,7 @@ export const StudioPageLogic = () => {
             setAiVisionSummary(res.data?.imageSummary || '');
             setAiGeneratedQuestions(generated);
             setAiSelectedIndexes(generated.map((_, idx) => idx));
-            setAiLastModelUsed(res.data?.model || '');
-            toast.success(`VLM đã tạo ${generated.length} câu hỏi kèm lời giải từ hình ảnh!`);
-            fetchAiStatus();
+            toast.success(`Đã tạo ${generated.length} câu hỏi kèm lời giải từ hình ảnh!`);
         } catch (err) {
             const msg = typeof err.response?.data === 'string'
                 ? err.response.data
@@ -887,9 +865,6 @@ export const StudioPageLogic = () => {
         // AI Studio state & handlers
         aiSubTab,
         setAiSubTab,
-        aiGatewayStatus,
-        isCheckingAiStatus,
-        fetchAiStatus,
         isAiBusy,
         aiBusyMessage,
         aiExplainTargetId,
@@ -915,7 +890,6 @@ export const StudioPageLogic = () => {
         handleToggleSelectAiQuestion,
         aiTargetSetId,
         setAiTargetSetId,
-        aiLastModelUsed,
         isSavingAiQuestions,
         handleSaveSelectedAiQuestions
     };

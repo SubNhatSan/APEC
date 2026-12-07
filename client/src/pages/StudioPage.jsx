@@ -27,8 +27,6 @@ import {
     Lightbulb,
     Wand2,
     Loader2,
-    RefreshCw,
-    Cpu,
     Save
 } from 'lucide-react';
 
@@ -73,9 +71,6 @@ const StudioPage = () => {
         handleTogglePrivacy,
         aiSubTab,
         setAiSubTab,
-        aiGatewayStatus,
-        isCheckingAiStatus,
-        fetchAiStatus,
         isAiBusy,
         aiBusyMessage,
         aiExplainTargetId,
@@ -101,7 +96,6 @@ const StudioPage = () => {
         handleToggleSelectAiQuestion,
         aiTargetSetId,
         setAiTargetSetId,
-        aiLastModelUsed,
         isSavingAiQuestions,
         handleSaveSelectedAiQuestions
     } = StudioPageLogic();
@@ -184,16 +178,6 @@ const StudioPage = () => {
                                 <Plus size={18} />
                                 <span>Thêm câu hỏi lẻ</span>
                             </button>
-
-                            <button 
-                                type="button" 
-                                className="btn-workbench-cta btn-cta-ai"
-                                onClick={() => setActiveTab('ai')}
-                                title="Mở Trợ Lý AI (Sinh lời giải, câu hỏi tương tự & tạo câu hỏi từ ảnh)"
-                            >
-                                <Sparkles size={18} />
-                                <span>Trợ Lý AI</span>
-                            </button>
                         </div>
                     </div>
 
@@ -236,7 +220,6 @@ const StudioPage = () => {
                         >
                             <Sparkles size={17} />
                             <span>Trợ Lý AI</span>
-                            <span className="tab-counter-badge">SLM/VLM</span>
                         </button>
                     </div>
                 </div>
@@ -724,41 +707,15 @@ const StudioPage = () => {
                         </div>
                     )}
 
-                    {/* TAB 4: TRỢ LÝ AI CHO GIÁO VIÊN (SLM Qwen2.5-7B & VLM Qwen2-VL-7B) */}
+                    {/* TAB 4: TRỢ LÝ SOẠN ĐỀ AI */}
                     {activeTab === 'ai' && (
                         <div className="studio-tab-pane studio-ai-pane">
                             <div className="studio-pane-header ai-pane-header">
                                 <div className="pane-header-left">
-                                    <h3 className="studio-pane-title">Trợ Lý Soạn Đề AI (SLM / VLM)</h3>
+                                    <h3 className="studio-pane-title">Trợ Lý Soạn Đề AI</h3>
                                     <p className="studio-pane-desc">
-                                        Hỗ trợ giáo viên sinh lời giải tự động, tạo câu hỏi tương tự và trích xuất câu hỏi từ hình ảnh. Tối ưu chạy 1 mô hình tại một thời điểm (Ollama Quantized).
+                                        Hỗ trợ tạo câu hỏi tương tự, chuyển đổi hình ảnh bài tập thành câu hỏi trắc nghiệm và viết lời giải thích tự động.
                                     </p>
-                                </div>
-
-                                <div className="ai-gateway-status-strip">
-                                    <span className={`ai-status-dot ${aiGatewayStatus?.available ? 'is-online' : 'is-offline'}`} />
-                                    <div className="ai-status-text">
-                                        <strong>
-                                            {aiGatewayStatus?.available
-                                                ? `AI Sẵn sàng (${aiGatewayStatus.mode === 'huggingface' ? 'HF Spaces' : 'Local'})`
-                                                : 'AI Gateway đang nghỉ / chưa bật'}
-                                        </strong>
-                                        <span>
-                                            <Cpu size={12} />{' '}
-                                            {aiGatewayStatus?.activeModel
-                                                ? `Đang nạp: ${aiGatewayStatus.activeModel}`
-                                                : 'Chưa nạp model (Dynamic Loading)'}
-                                        </span>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        className="btn-refresh-ai-status"
-                                        onClick={fetchAiStatus}
-                                        disabled={isCheckingAiStatus}
-                                        title="Kiểm tra lại trạng thái AI Gateway"
-                                    >
-                                        <RefreshCw size={14} className={isCheckingAiStatus ? 'spin-icon' : ''} />
-                                    </button>
                                 </div>
                             </div>
 
@@ -772,7 +729,7 @@ const StudioPage = () => {
                                     <div className="ai-subtool-icon"><Wand2 size={20} /></div>
                                     <div className="ai-subtool-info">
                                         <h4>Sinh câu hỏi tương tự</h4>
-                                        <p>SLM Qwen2.5-7B • Tạo biến thể từ câu hỏi mẫu</p>
+                                        <p>Tạo thêm biến thể từ câu hỏi mẫu</p>
                                     </div>
                                 </button>
 
@@ -784,7 +741,7 @@ const StudioPage = () => {
                                     <div className="ai-subtool-icon"><ImagePlus size={20} /></div>
                                     <div className="ai-subtool-info">
                                         <h4>Tạo câu hỏi từ hình ảnh</h4>
-                                        <p>VLM Qwen2-VL-7B • Ảnh bài tập → Câu hỏi + Giải thích</p>
+                                        <p>Tải ảnh bài tập để tạo câu hỏi và lời giải</p>
                                     </div>
                                 </button>
 
@@ -796,7 +753,7 @@ const StudioPage = () => {
                                     <div className="ai-subtool-icon"><Lightbulb size={20} /></div>
                                     <div className="ai-subtool-info">
                                         <h4>Sinh lời giải tự động</h4>
-                                        <p>SLM Qwen2.5-7B • Tự động giải thích đáp án</p>
+                                        <p>Tự động viết lời giải thích cho đáp án</p>
                                     </div>
                                 </button>
                             </div>
@@ -804,7 +761,7 @@ const StudioPage = () => {
                             {isAiBusy && (
                                 <div className="ai-busy-banner">
                                     <Loader2 size={18} className="spin-icon" />
-                                    <span>{aiBusyMessage || 'AI đang xử lý...'}</span>
+                                    <span>{aiBusyMessage || 'Đang xử lý...'}</span>
                                 </div>
                             )}
 
@@ -813,7 +770,6 @@ const StudioPage = () => {
                                 <form className="studio-ai-card" onSubmit={handleGenerateSimilarQuestions}>
                                     <div className="ai-card-title-row">
                                         <h4>Sinh câu hỏi trắc nghiệm tương tự</h4>
-                                        <span className="ai-model-chip">Qwen2.5-7B-Instruct (Q4_K_M)</span>
                                     </div>
 
                                     {questions.length > 0 && (
@@ -907,17 +863,12 @@ const StudioPage = () => {
                                 </form>
                             )}
 
-                            {/* PANEL B: VLM SINH CÂU HỎI TỪ HÌNH ẢNH */}
+                            {/* PANEL B: SINH CÂU HỎI TỪ HÌNH ẢNH */}
                             {aiSubTab === 'vision' && (
                                 <form className="studio-ai-card" onSubmit={handleGenerateVisionQuestions}>
                                     <div className="ai-card-title-row">
                                         <h4>Tạo câu hỏi trắc nghiệm + lời giải từ hình ảnh</h4>
-                                        <span className="ai-model-chip chip-vision">Qwen2-VL-7B-Instruct (VLM)</span>
                                     </div>
-
-                                    <p className="ai-vram-note">
-                                        Chiến lược VRAM/RAM: Khi chạy VLM, hệ thống tự động giải phóng mô hình Text trước khi nạp Qwen2-VL-7B để giữ bộ nhớ an toàn trong giới hạn 16 GB RAM.
-                                    </p>
 
                                     <div className="ai-vision-upload-zone">
                                         {aiVisionForm.imageDataUrl ? (
@@ -943,7 +894,7 @@ const StudioPage = () => {
                                             <label className="ai-vision-drop-label">
                                                 <ImagePlus size={30} />
                                                 <strong>Chọn ảnh trang sách, đề bài hoặc sơ đồ (JPG, PNG, WEBP ≤ 6MB)</strong>
-                                                <span>VLM sẽ đọc nội dung hình ảnh và tự động tạo câu hỏi trắc nghiệm kèm giải thích</span>
+                                                <span>Hệ thống sẽ đọc nội dung hình ảnh và tự động tạo câu hỏi trắc nghiệm kèm lời giải</span>
                                                 <input
                                                     type="file"
                                                     accept="image/jpeg,image/png,image/webp"
@@ -1005,7 +956,7 @@ const StudioPage = () => {
                                     </div>
 
                                     <div className="form-group-field">
-                                        <label htmlFor="ai-vision-note">Ghi chú thêm cho VLM (tùy chọn)</label>
+                                        <label htmlFor="ai-vision-note">Ghi chú thêm (tùy chọn)</label>
                                         <input
                                             id="ai-vision-note"
                                             className="studio-input"
@@ -1022,7 +973,7 @@ const StudioPage = () => {
                                             disabled={isAiBusy || !aiVisionForm.imageDataUrl}
                                         >
                                             {isAiBusy ? <Loader2 size={16} className="spin-icon" /> : <ImagePlus size={16} />}
-                                            <span>{isAiBusy ? 'VLM đang phân tích ảnh...' : 'Tạo câu hỏi từ hình ảnh'}</span>
+                                            <span>{isAiBusy ? 'Đang phân tích hình ảnh...' : 'Tạo câu hỏi từ hình ảnh'}</span>
                                         </button>
                                     </div>
                                 </form>
@@ -1033,7 +984,6 @@ const StudioPage = () => {
                                 <div className="studio-ai-card">
                                     <div className="ai-card-title-row">
                                         <h4>Sinh lời giải thích tự động cho câu hỏi</h4>
-                                        <span className="ai-model-chip">Qwen2.5-7B-Instruct (Q4_K_M)</span>
                                     </div>
 
                                     {questions.length === 0 ? (
@@ -1109,9 +1059,6 @@ const StudioPage = () => {
                                                 <p className="ai-vision-summary-line">
                                                     <strong>Nội dung ảnh nhận diện:</strong> {aiVisionSummary}
                                                 </p>
-                                            )}
-                                            {aiLastModelUsed && (
-                                                <span className="ai-model-used-note">Mô hình: {aiLastModelUsed}</span>
                                             )}
                                         </div>
 

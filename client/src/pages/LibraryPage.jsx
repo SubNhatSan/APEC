@@ -245,13 +245,13 @@ const LibraryPage = () => {
                             )}
                         </div>
 
-                        {/* NÚT TÌM KIẾM THÔNG MINH BẰNG SLM (Qwen2.5-7B-Instruct) */}
+                        {/* NÚT TÌM KIẾM THÔNG MINH BẰNG AI */}
                         <button
                             type="button"
                             className={`btn-library-ai-search ${aiSearchResults !== null ? 'ai-active' : ''}`}
                             onClick={() => handleAiSearch()}
                             disabled={isAiSearching || !searchTerm.trim()}
-                            title="Dùng AI phân tích truy vấn tự nhiên để gợi ý bộ đề phù hợp nhất"
+                            title="Tìm bộ đề phù hợp theo mô tả của bạn bằng AI"
                         >
                             {isAiSearching ? (
                                 <Loader2 size={18} className="spin-icon" />
@@ -298,13 +298,13 @@ const LibraryPage = () => {
                                             {aiSearchError
                                                 ? 'Trợ lý tìm kiếm AI'
                                                 : aiSearchMeta?.usedAi
-                                                    ? 'Gợi ý thông minh • Qwen2.5-7B'
-                                                    : 'Chế độ dự phòng từ khóa'}
+                                                    ? 'Gợi ý thông minh bằng AI'
+                                                    : 'Kết quả theo từ khóa'}
                                         </span>
                                     </span>
                                     {aiSearchMeta?.normalizedIntent && !aiSearchError && (
                                         <span className="ai-insight-intent">
-                                            Hiểu ý định: <strong>{aiSearchMeta.normalizedIntent}</strong>
+                                            Đang tìm: <strong>{aiSearchMeta.normalizedIntent}</strong>
                                         </span>
                                     )}
                                 </div>
