@@ -57,11 +57,12 @@ router.put('/:id', verifyToken, async (req, res) => {
             return res.status(403).json("Bạn không có quyền chỉnh sửa câu hỏi này!");
         }
 
-        const { questionText, topic, options, correctAnswer, difficulty } = req.body;
+        const { questionText, topic, options, correctAnswer, explanation, difficulty } = req.body;
         if (questionText !== undefined) question.questionText = String(questionText).trim();
         if (topic !== undefined) question.topic = String(topic).trim();
         if (options !== undefined) question.options = options;
         if (correctAnswer !== undefined) question.correctAnswer = String(correctAnswer).trim();
+        if (explanation !== undefined) question.explanation = String(explanation).trim();
         if (difficulty !== undefined) question.difficulty = difficulty;
 
         const updated = await question.save();

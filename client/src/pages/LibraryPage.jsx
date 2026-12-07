@@ -29,7 +29,9 @@ import {
     Gamepad2,
     Flag,
     AlertTriangle,
-    Users
+    Users,
+    Sparkles,
+    Loader2
 } from 'lucide-react';
 
 const LibraryPage = () => {
@@ -93,7 +95,13 @@ const LibraryPage = () => {
         reportReasonsList,
         handleOpenReportModal,
         handleCloseReportModal,
-        handleSubmitReport
+        handleSubmitReport,
+        isAiSearching,
+        aiSearchResults,
+        aiSearchMeta,
+        aiSearchError,
+        handleAiSearch,
+        handleClearAiSearch
     } = LibraryPageLogic();
 
     const categories = [
@@ -208,21 +216,50 @@ const LibraryPage = () => {
                             <input 
                                 type="text"
                                 className="library-search-input"
-                                placeholder="Tìm kiếm theo tiêu đề, chủ đề, môn học, tác giả..."
+                                placeholder="Tìm theo tên, môn học hoặc mô tả nhu cầu (VD: ôn đạo hàm lớp 12 dễ)..."
                                 value={searchTerm}
-                                onChange={(e) => setSearchTerm(e.target.value)}
+                                onChange={(e) => {
+                                    setSearchTerm(e.target.value);
+                                    if (!e.target.value.trim() && aiSearchResults !== null) {
+                                        handleClearAiSearch();
+                                    }
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Enter' && searchTerm.trim()) {
+                                        handleAiSearch();
+                                    }
+                                }}
                             />
                             {searchTerm && (
                                 <button 
                                     type="button"
                                     className="btn-clear-search"
-                                    onClick={() => setSearchTerm('')}
+                                    onClick={() => {
+                                        setSearchTerm('');
+                                        handleClearAiSearch();
+                                    }}
                                     title="Xóa tìm kiếm"
                                 >
                                     <X size={17} />
                                 </button>
                             )}
                         </div>
+
+                        {/* NÚT TÌM KIẾM THÔNG MINH BẰNG SLM (Qwen2.5-7B-Instruct) */}
+                        <button
+                            type="button"
+                            className={`btn-library-ai-search ${aiSearchResults !== null ? 'ai-active' : ''}`}
+                            onClick={() => handleAiSearch()}
+                            disabled={isAiSearching || !searchTerm.trim()}
+                            title="Dùng AI phân tích truy vấn tự nhiên để gợi ý bộ đề phù hợp nhất"
+                        >
+                            {isAiSearching ? (
+                                <Loader2 size={18} className="spin-icon" />
+                            ) : (
+                                <Sparkles size={18} />
+                            )}
+                            <span>{isAiSearching ? 'AI đang tìm...' : 'Tìm bằng AI'}</span>
+                        </button>
 
                         {/* NÚT BỘ LỌC TẬP HỢP TẤT CẢ TIÊU CHÍ */}
                         <button 
@@ -249,6 +286,70 @@ const LibraryPage = () => {
                             <span>Tạo bộ đề mới</span>
                         </button>
                     </div>
+
+                    {/* BANNER KẾT QUẢ PHÂN TÍCH TRUY VẤN CỦA SLM TRÊN THƯ VIỆN */}
+                    {(aiSearchMeta || aiSearchError) && (
+                        <div className={`library-ai-insight-banner ${aiSearchError ? 'is-error' : ''}`}>
+                            <div className="ai-insight-header">
+                                <div className="ai-insight-title-group">
+                                    <span className="ai-insight-badge">
+                                        <Sparkles size={14} />
+                                        <span>
+                                            {aiSearchError
+                                                ? 'Trợ lý tìm kiếm AI'
+                                                : aiSearchMeta?.usedAi
+                                                    ? 'Gợi ý thông minh • Qwen2.5-7B'
+                                                    : 'Chế độ dự phòng từ khóa'}
+                                        </span>
+                                    </span>
+                                    {aiSearchMeta?.normalizedIntent && !aiSearchError && (
+                                        <span className="ai-insight-intent">
+                                            Hiểu ý định: <strong>{aiSearchMeta.normalizedIntent}</strong>
+                                        </span>
+                                    )}
+                                </div>
+                                <button
+                                    type="button"
+                                    className="btn-exit-ai-search"
+                                    onClick={handleClearAiSearch}
+                                    title="Quay lại tìm kiếm thông thường"
+                                >
+                                    <X size={14} />
+                                    <span>Tắt gợi ý AI</span>
+                                </button>
+                            </div>
+
+                            {aiSearchError ? (
+                                <p className="ai-insight-summary">{aiSearchError}</p>
+                            ) : (
+                                <>
+                                    {aiSearchMeta?.summary && (
+                                        <p className="ai-insight-summary">{aiSearchMeta.summary}</p>
+                                    )}
+                                    {((aiSearchMeta?.detectedTopics?.length > 0) || (aiSearchMeta?.keywords?.length > 0)) && (
+                                        <div className="ai-insight-chips">
+                                            {(aiSearchMeta.detectedTopics || []).map((topic) => (
+                                                <button
+                                                    key={`t-${topic}`}
+                                                    type="button"
+                                                    className="ai-topic-pill"
+                                                    onClick={() => setActiveCategory(topic)}
+                                                    title={`Lọc theo chủ đề ${topic}`}
+                                                >
+                                                    Chủ đề: {topic}
+                                                </button>
+                                            ))}
+                                            {(aiSearchMeta.keywords || []).map((kw) => (
+                                                <span key={`k-${kw}`} className="ai-keyword-pill">
+                                                    #{kw}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
+                                </>
+                            )}
+                        </div>
+                    )}
 
                     {/* DẢI TAGS BỘ LỌC ĐANG ÁP DỤNG (ACTIVE FILTER PILLS) */}
                     {isSearchingOrFiltering && (

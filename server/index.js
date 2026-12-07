@@ -59,6 +59,7 @@ const schoolRequestRoute = require('./routes/schoolRequests');
 const schoolRoute = require('./routes/schools');
 const adminRoute = require('./routes/admin');
 const reportRoute = require('./routes/reports');
+const aiRoute = require('./routes/ai');
 
 app.use('/api/sets', setRoute);
 app.use('/api/auth', authRoute);
@@ -71,6 +72,7 @@ app.use('/api/school-requests', schoolRequestRoute);
 app.use('/api/schools', schoolRoute);
 app.use('/api/admin', adminRoute);
 app.use('/api/reports', reportRoute);
+app.use('/api/ai', aiRoute);
 
 let initialized = false;
 

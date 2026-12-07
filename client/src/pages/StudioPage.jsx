@@ -21,7 +21,15 @@ import {
     HelpCircle,
     ArrowUpRight,
     Wrench,
-    Check
+    Check,
+    Sparkles,
+    ImagePlus,
+    Lightbulb,
+    Wand2,
+    Loader2,
+    RefreshCw,
+    Cpu,
+    Save
 } from 'lucide-react';
 
 const StudioPage = () => {
@@ -62,7 +70,40 @@ const StudioPage = () => {
         handleRemoveSavedSet, 
         handleExport,
         handleToggleAnonymous,
-        handleTogglePrivacy
+        handleTogglePrivacy,
+        aiSubTab,
+        setAiSubTab,
+        aiGatewayStatus,
+        isCheckingAiStatus,
+        fetchAiStatus,
+        isAiBusy,
+        aiBusyMessage,
+        aiExplainTargetId,
+        setAiExplainTargetId,
+        aiExplainResult,
+        isGeneratingModalExplanation,
+        handleGenerateModalExplanation,
+        handleExplainExistingQuestion,
+        handleSaveAiExplanationToQuestion,
+        aiSimilarForm,
+        setAiSimilarForm,
+        handleSelectSimilarSeed,
+        handleQuickSimilarFromCard,
+        handleGenerateSimilarQuestions,
+        aiVisionForm,
+        setAiVisionForm,
+        aiVisionSummary,
+        handleVisionImageChange,
+        handleClearVisionImage,
+        handleGenerateVisionQuestions,
+        aiGeneratedQuestions,
+        aiSelectedIndexes,
+        handleToggleSelectAiQuestion,
+        aiTargetSetId,
+        setAiTargetSetId,
+        aiLastModelUsed,
+        isSavingAiQuestions,
+        handleSaveSelectedAiQuestions
     } = StudioPageLogic();
 
     const getTopicBadgeClass = (topic) => {
@@ -143,6 +184,16 @@ const StudioPage = () => {
                                 <Plus size={18} />
                                 <span>Thêm câu hỏi lẻ</span>
                             </button>
+
+                            <button 
+                                type="button" 
+                                className="btn-workbench-cta btn-cta-ai"
+                                onClick={() => setActiveTab('ai')}
+                                title="Mở Trợ Lý AI (Sinh lời giải, câu hỏi tương tự & tạo câu hỏi từ ảnh)"
+                            >
+                                <Sparkles size={18} />
+                                <span>Trợ Lý AI</span>
+                            </button>
                         </div>
                     </div>
 
@@ -176,6 +227,16 @@ const StudioPage = () => {
                             <Bookmark size={17} />
                             <span>Bộ đề đã lưu</span>
                             <span className="tab-counter-badge">{savedSetsData.length}</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            className={`studio-tab-btn studio-tab-ai ${activeTab === 'ai' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('ai')}
+                        >
+                            <Sparkles size={17} />
+                            <span>Trợ Lý AI</span>
+                            <span className="tab-counter-badge">SLM/VLM</span>
                         </button>
                     </div>
                 </div>
@@ -469,6 +530,14 @@ const StudioPage = () => {
                                                     </div>
                                                 )}
 
+                                                {/* Lời giải thích (nếu có) */}
+                                                {q.explanation && (
+                                                    <div className="question-explanation-snippet">
+                                                        <Lightbulb size={14} />
+                                                        <span>{q.explanation}</span>
+                                                    </div>
+                                                )}
+
                                                 {/* Thanh hành động */}
                                                 <div className="workshop-card-footer">
                                                     <div className="footer-actions-left">
@@ -483,6 +552,19 @@ const StudioPage = () => {
                                                         >
                                                             <Plus size={14} />
                                                             <span>Gán vào bộ đề</span>
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            className="btn-workshop-action btn-ai-quick"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleQuickSimilarFromCard(q);
+                                                            }}
+                                                            title="Dùng AI sinh câu hỏi tương tự câu này"
+                                                        >
+                                                            <Sparkles size={13} />
+                                                            <span>Câu tương tự</span>
                                                         </button>
                                                     </div>
 
@@ -641,6 +723,481 @@ const StudioPage = () => {
                             )}
                         </div>
                     )}
+
+                    {/* TAB 4: TRỢ LÝ AI CHO GIÁO VIÊN (SLM Qwen2.5-7B & VLM Qwen2-VL-7B) */}
+                    {activeTab === 'ai' && (
+                        <div className="studio-tab-pane studio-ai-pane">
+                            <div className="studio-pane-header ai-pane-header">
+                                <div className="pane-header-left">
+                                    <h3 className="studio-pane-title">Trợ Lý Soạn Đề AI (SLM / VLM)</h3>
+                                    <p className="studio-pane-desc">
+                                        Hỗ trợ giáo viên sinh lời giải tự động, tạo câu hỏi tương tự và trích xuất câu hỏi từ hình ảnh. Tối ưu chạy 1 mô hình tại một thời điểm (Ollama Quantized).
+                                    </p>
+                                </div>
+
+                                <div className="ai-gateway-status-strip">
+                                    <span className={`ai-status-dot ${aiGatewayStatus?.available ? 'is-online' : 'is-offline'}`} />
+                                    <div className="ai-status-text">
+                                        <strong>
+                                            {aiGatewayStatus?.available
+                                                ? `AI Sẵn sàng (${aiGatewayStatus.mode === 'huggingface' ? 'HF Spaces' : 'Local'})`
+                                                : 'AI Gateway đang nghỉ / chưa bật'}
+                                        </strong>
+                                        <span>
+                                            <Cpu size={12} />{' '}
+                                            {aiGatewayStatus?.activeModel
+                                                ? `Đang nạp: ${aiGatewayStatus.activeModel}`
+                                                : 'Chưa nạp model (Dynamic Loading)'}
+                                        </span>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="btn-refresh-ai-status"
+                                        onClick={fetchAiStatus}
+                                        disabled={isCheckingAiStatus}
+                                        title="Kiểm tra lại trạng thái AI Gateway"
+                                    >
+                                        <RefreshCw size={14} className={isCheckingAiStatus ? 'spin-icon' : ''} />
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* 3 CHẾ ĐỘ CÔNG CỤ AI TRONG STUDIO */}
+                            <div className="ai-subtools-grid">
+                                <button
+                                    type="button"
+                                    className={`ai-subtool-card ${aiSubTab === 'similar' ? 'active' : ''}`}
+                                    onClick={() => setAiSubTab('similar')}
+                                >
+                                    <div className="ai-subtool-icon"><Wand2 size={20} /></div>
+                                    <div className="ai-subtool-info">
+                                        <h4>Sinh câu hỏi tương tự</h4>
+                                        <p>SLM Qwen2.5-7B • Tạo biến thể từ câu hỏi mẫu</p>
+                                    </div>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className={`ai-subtool-card ${aiSubTab === 'vision' ? 'active' : ''}`}
+                                    onClick={() => setAiSubTab('vision')}
+                                >
+                                    <div className="ai-subtool-icon"><ImagePlus size={20} /></div>
+                                    <div className="ai-subtool-info">
+                                        <h4>Tạo câu hỏi từ hình ảnh</h4>
+                                        <p>VLM Qwen2-VL-7B • Ảnh bài tập → Câu hỏi + Giải thích</p>
+                                    </div>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className={`ai-subtool-card ${aiSubTab === 'explain' ? 'active' : ''}`}
+                                    onClick={() => setAiSubTab('explain')}
+                                >
+                                    <div className="ai-subtool-icon"><Lightbulb size={20} /></div>
+                                    <div className="ai-subtool-info">
+                                        <h4>Sinh lời giải tự động</h4>
+                                        <p>SLM Qwen2.5-7B • Tự động giải thích đáp án</p>
+                                    </div>
+                                </button>
+                            </div>
+
+                            {isAiBusy && (
+                                <div className="ai-busy-banner">
+                                    <Loader2 size={18} className="spin-icon" />
+                                    <span>{aiBusyMessage || 'AI đang xử lý...'}</span>
+                                </div>
+                            )}
+
+                            {/* PANEL A: SINH CÂU HỎI TƯƠNG TỰ */}
+                            {aiSubTab === 'similar' && (
+                                <form className="studio-ai-card" onSubmit={handleGenerateSimilarQuestions}>
+                                    <div className="ai-card-title-row">
+                                        <h4>Sinh câu hỏi trắc nghiệm tương tự</h4>
+                                        <span className="ai-model-chip">Qwen2.5-7B-Instruct (Q4_K_M)</span>
+                                    </div>
+
+                                    {questions.length > 0 && (
+                                        <div className="form-group-field">
+                                            <label htmlFor="ai-similar-seed">Chọn nhanh từ kho câu hỏi của bạn (tùy chọn)</label>
+                                            <select
+                                                id="ai-similar-seed"
+                                                className="studio-select"
+                                                value={aiSimilarForm.seedQuestionId}
+                                                onChange={(e) => handleSelectSimilarSeed(e.target.value)}
+                                            >
+                                                <option value="">-- Nhập thủ công câu hỏi / chủ đề bên dưới --</option>
+                                                {questions.map((q) => (
+                                                    <option key={q._id} value={q._id}>
+                                                        [{q.topic || 'Khác'}] {q.questionText.slice(0, 85)}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    )}
+
+                                    <div className="form-group-field">
+                                        <label htmlFor="ai-similar-text">Câu hỏi gốc hoặc nội dung kiến thức</label>
+                                        <textarea
+                                            id="ai-similar-text"
+                                            className="studio-textarea"
+                                            required
+                                            placeholder="VD: Tính đạo hàm của hàm số y = x^3 - 3x + 2..."
+                                            value={aiSimilarForm.questionText}
+                                            onChange={(e) => setAiSimilarForm({ ...aiSimilarForm, questionText: e.target.value })}
+                                            style={{ minHeight: '90px' }}
+                                        />
+                                    </div>
+
+                                    <div className="ai-controls-row">
+                                        <div className="form-group-field">
+                                            <label htmlFor="ai-similar-topic">Môn học</label>
+                                            <select
+                                                id="ai-similar-topic"
+                                                className="studio-select"
+                                                value={aiSimilarForm.topic}
+                                                onChange={(e) => setAiSimilarForm({ ...aiSimilarForm, topic: e.target.value })}
+                                            >
+                                                <option value="Toán">Toán</option>
+                                                <option value="Tiếng Anh">Tiếng Anh</option>
+                                                <option value="Vật lý">Vật lý</option>
+                                                <option value="Hoá học">Hoá học</option>
+                                                <option value="Sinh học">Sinh học</option>
+                                                <option value="Tiếng Việt">Tiếng Việt</option>
+                                                <option value="Lịch sử">Lịch sử</option>
+                                                <option value="Tin học">Tin học</option>
+                                                <option value="Khác">Khác</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="form-group-field">
+                                            <label htmlFor="ai-similar-diff">Độ khó</label>
+                                            <select
+                                                id="ai-similar-diff"
+                                                className="studio-select"
+                                                value={aiSimilarForm.difficulty}
+                                                onChange={(e) => setAiSimilarForm({ ...aiSimilarForm, difficulty: e.target.value })}
+                                            >
+                                                <option value="easy">Dễ</option>
+                                                <option value="medium">Trung bình</option>
+                                                <option value="hard">Khó</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="form-group-field">
+                                            <label htmlFor="ai-similar-count">Số lượng câu</label>
+                                            <select
+                                                id="ai-similar-count"
+                                                className="studio-select"
+                                                value={aiSimilarForm.count}
+                                                onChange={(e) => setAiSimilarForm({ ...aiSimilarForm, count: Number(e.target.value) })}
+                                            >
+                                                {[1, 2, 3, 4, 5].map((n) => (
+                                                    <option key={n} value={n}>{n} câu hỏi</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="ai-submit-row">
+                                        <button type="submit" className="btn-workbench-cta btn-cta-dark" disabled={isAiBusy}>
+                                            {isAiBusy ? <Loader2 size={16} className="spin-icon" /> : <Wand2 size={16} />}
+                                            <span>{isAiBusy ? 'Đang sinh câu hỏi...' : 'Sinh câu hỏi tương tự'}</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
+
+                            {/* PANEL B: VLM SINH CÂU HỎI TỪ HÌNH ẢNH */}
+                            {aiSubTab === 'vision' && (
+                                <form className="studio-ai-card" onSubmit={handleGenerateVisionQuestions}>
+                                    <div className="ai-card-title-row">
+                                        <h4>Tạo câu hỏi trắc nghiệm + lời giải từ hình ảnh</h4>
+                                        <span className="ai-model-chip chip-vision">Qwen2-VL-7B-Instruct (VLM)</span>
+                                    </div>
+
+                                    <p className="ai-vram-note">
+                                        Chiến lược VRAM/RAM: Khi chạy VLM, hệ thống tự động giải phóng mô hình Text trước khi nạp Qwen2-VL-7B để giữ bộ nhớ an toàn trong giới hạn 16 GB RAM.
+                                    </p>
+
+                                    <div className="ai-vision-upload-zone">
+                                        {aiVisionForm.imageDataUrl ? (
+                                            <div className="ai-vision-preview-wrap">
+                                                <img
+                                                    src={aiVisionForm.imageDataUrl}
+                                                    alt="Ảnh bài tập tải lên"
+                                                    className="ai-vision-preview-img"
+                                                />
+                                                <div className="ai-vision-preview-meta">
+                                                    <span>{aiVisionForm.imageName}</span>
+                                                    <button
+                                                        type="button"
+                                                        className="btn-workshop-action"
+                                                        onClick={handleClearVisionImage}
+                                                    >
+                                                        <X size={14} />
+                                                        <span>Đổi ảnh khác</span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <label className="ai-vision-drop-label">
+                                                <ImagePlus size={30} />
+                                                <strong>Chọn ảnh trang sách, đề bài hoặc sơ đồ (JPG, PNG, WEBP ≤ 6MB)</strong>
+                                                <span>VLM sẽ đọc nội dung hình ảnh và tự động tạo câu hỏi trắc nghiệm kèm giải thích</span>
+                                                <input
+                                                    type="file"
+                                                    accept="image/jpeg,image/png,image/webp"
+                                                    style={{ display: 'none' }}
+                                                    onChange={(e) => handleVisionImageChange(e.target.files?.[0])}
+                                                />
+                                            </label>
+                                        )}
+                                    </div>
+
+                                    <div className="ai-controls-row">
+                                        <div className="form-group-field">
+                                            <label htmlFor="ai-vision-topic">Môn học ưu tiên (tùy chọn)</label>
+                                            <select
+                                                id="ai-vision-topic"
+                                                className="studio-select"
+                                                value={aiVisionForm.topic}
+                                                onChange={(e) => setAiVisionForm({ ...aiVisionForm, topic: e.target.value })}
+                                            >
+                                                <option value="">Tự động nhận diện từ ảnh</option>
+                                                <option value="Toán">Toán</option>
+                                                <option value="Tiếng Anh">Tiếng Anh</option>
+                                                <option value="Vật lý">Vật lý</option>
+                                                <option value="Hoá học">Hoá học</option>
+                                                <option value="Sinh học">Sinh học</option>
+                                                <option value="Lịch sử">Lịch sử</option>
+                                                <option value="Tin học">Tin học</option>
+                                                <option value="Khác">Khác</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="form-group-field">
+                                            <label htmlFor="ai-vision-diff">Độ khó</label>
+                                            <select
+                                                id="ai-vision-diff"
+                                                className="studio-select"
+                                                value={aiVisionForm.difficulty}
+                                                onChange={(e) => setAiVisionForm({ ...aiVisionForm, difficulty: e.target.value })}
+                                            >
+                                                <option value="easy">Dễ</option>
+                                                <option value="medium">Trung bình</option>
+                                                <option value="hard">Khó</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="form-group-field">
+                                            <label htmlFor="ai-vision-count">Số lượng câu</label>
+                                            <select
+                                                id="ai-vision-count"
+                                                className="studio-select"
+                                                value={aiVisionForm.count}
+                                                onChange={(e) => setAiVisionForm({ ...aiVisionForm, count: Number(e.target.value) })}
+                                            >
+                                                {[1, 2, 3, 4, 5].map((n) => (
+                                                    <option key={n} value={n}>{n} câu hỏi</option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div className="form-group-field">
+                                        <label htmlFor="ai-vision-note">Ghi chú thêm cho VLM (tùy chọn)</label>
+                                        <input
+                                            id="ai-vision-note"
+                                            className="studio-input"
+                                            placeholder="VD: Tập trung vào biểu đồ hình 2, giải thích ngắn gọn cho học sinh lớp 10..."
+                                            value={aiVisionForm.instructions}
+                                            onChange={(e) => setAiVisionForm({ ...aiVisionForm, instructions: e.target.value })}
+                                        />
+                                    </div>
+
+                                    <div className="ai-submit-row">
+                                        <button
+                                            type="submit"
+                                            className="btn-workbench-cta btn-cta-dark"
+                                            disabled={isAiBusy || !aiVisionForm.imageDataUrl}
+                                        >
+                                            {isAiBusy ? <Loader2 size={16} className="spin-icon" /> : <ImagePlus size={16} />}
+                                            <span>{isAiBusy ? 'VLM đang phân tích ảnh...' : 'Tạo câu hỏi từ hình ảnh'}</span>
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
+
+                            {/* PANEL C: SINH LỜI GIẢI TỰ ĐỘNG CHO CÂU HỎI HIỆN CÓ */}
+                            {aiSubTab === 'explain' && (
+                                <div className="studio-ai-card">
+                                    <div className="ai-card-title-row">
+                                        <h4>Sinh lời giải thích tự động cho câu hỏi</h4>
+                                        <span className="ai-model-chip">Qwen2.5-7B-Instruct (Q4_K_M)</span>
+                                    </div>
+
+                                    {questions.length === 0 ? (
+                                        <p className="ai-vram-note">
+                                            Bạn chưa có câu hỏi nào trong ngân hàng. Bạn cũng có thể bấm nút <strong>"Tạo lời giải AI"</strong> ngay trong form <strong>Thêm câu hỏi lẻ</strong>!
+                                        </p>
+                                    ) : (
+                                        <>
+                                            <div className="form-group-field">
+                                                <label htmlFor="ai-explain-select">Chọn câu hỏi cần tạo lời giải</label>
+                                                <select
+                                                    id="ai-explain-select"
+                                                    className="studio-select"
+                                                    value={aiExplainTargetId}
+                                                    onChange={(e) => setAiExplainTargetId(e.target.value)}
+                                                >
+                                                    <option value="">-- Chọn câu hỏi trong kho --</option>
+                                                    {questions.map((q) => (
+                                                        <option key={q._id} value={q._id}>
+                                                            {q.explanation ? '✓ ' : ''}
+                                                            [{q.topic || 'Khác'}] {q.questionText.slice(0, 90)}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </div>
+
+                                            <div className="ai-submit-row">
+                                                <button
+                                                    type="button"
+                                                    className="btn-workbench-cta btn-cta-dark"
+                                                    disabled={isAiBusy || !aiExplainTargetId}
+                                                    onClick={handleExplainExistingQuestion}
+                                                >
+                                                    {isAiBusy ? <Loader2 size={16} className="spin-icon" /> : <Lightbulb size={16} />}
+                                                    <span>{isAiBusy ? 'Đang viết lời giải...' : 'Sinh lời giải AI'}</span>
+                                                </button>
+                                            </div>
+
+                                            {aiExplainResult && (
+                                                <div className="ai-explain-result-box">
+                                                    <div className="ai-explain-result-head">
+                                                        <strong>Lời giải đề xuất từ AI</strong>
+                                                        <button
+                                                            type="button"
+                                                            className="btn-workshop-action btn-action-manage"
+                                                            onClick={handleSaveAiExplanationToQuestion}
+                                                        >
+                                                            <Save size={14} />
+                                                            <span>Lưu lời giải vào câu hỏi</span>
+                                                        </button>
+                                                    </div>
+                                                    <p className="ai-explain-body">{aiExplainResult.explanation}</p>
+                                                    {aiExplainResult.keyConcept && (
+                                                        <p className="ai-explain-meta"><strong>Kiến thức cốt lõi:</strong> {aiExplainResult.keyConcept}</p>
+                                                    )}
+                                                    {aiExplainResult.tip && (
+                                                        <p className="ai-explain-meta"><strong>Mẹo ghi nhớ:</strong> {aiExplainResult.tip}</p>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* KẾT QUẢ CÂU HỎI AI ĐÃ SINH (DÙNG CHUNG CHO SIMILAR & VISION) */}
+                            {aiGeneratedQuestions.length > 0 && aiSubTab !== 'explain' && (
+                                <div className="ai-results-section">
+                                    <div className="ai-results-toolbar">
+                                        <div>
+                                            <h4>Kết quả AI sinh ra ({aiSelectedIndexes.length}/{aiGeneratedQuestions.length} câu đã chọn)</h4>
+                                            {aiVisionSummary && (
+                                                <p className="ai-vision-summary-line">
+                                                    <strong>Nội dung ảnh nhận diện:</strong> {aiVisionSummary}
+                                                </p>
+                                            )}
+                                            {aiLastModelUsed && (
+                                                <span className="ai-model-used-note">Mô hình: {aiLastModelUsed}</span>
+                                            )}
+                                        </div>
+
+                                        <div className="ai-save-controls">
+                                            {mySets.length > 0 && (
+                                                <select
+                                                    className="studio-select ai-target-set-select"
+                                                    value={aiTargetSetId}
+                                                    onChange={(e) => setAiTargetSetId(e.target.value)}
+                                                >
+                                                    <option value="">Chỉ lưu vào kho câu hỏi lẻ</option>
+                                                    {mySets.map((s) => (
+                                                        <option key={s._id} value={s._id}>Lưu & thêm vào: {s.title}</option>
+                                                    ))}
+                                                </select>
+                                            )}
+                                            <button
+                                                type="button"
+                                                className="btn-workbench-cta btn-cta-cyan"
+                                                disabled={isSavingAiQuestions || aiSelectedIndexes.length === 0}
+                                                onClick={handleSaveSelectedAiQuestions}
+                                            >
+                                                {isSavingAiQuestions ? <Loader2 size={16} className="spin-icon" /> : <Save size={16} />}
+                                                <span>Lưu {aiSelectedIndexes.length} câu đã chọn</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="ai-generated-list">
+                                        {aiGeneratedQuestions.map((q, idx) => {
+                                            const isSelected = aiSelectedIndexes.includes(idx);
+                                            return (
+                                                <div
+                                                    key={idx}
+                                                    className={`ai-generated-card ${isSelected ? 'is-selected' : ''}`}
+                                                    onClick={() => handleToggleSelectAiQuestion(idx)}
+                                                >
+                                                    <div className="ai-gen-card-head">
+                                                        <label className="ai-gen-checkbox" onClick={(e) => e.stopPropagation()}>
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={isSelected}
+                                                                onChange={() => handleToggleSelectAiQuestion(idx)}
+                                                            />
+                                                            <span>Câu {idx + 1}</span>
+                                                        </label>
+                                                        <div className="q-badge-group">
+                                                            <span className={`workshop-topic-tag ${getTopicBadgeClass(q.topic)}`}>
+                                                                {q.topic || 'Khác'}
+                                                            </span>
+                                                            <span className="q-num-badge">
+                                                                {q.difficulty === 'hard' ? 'Khó' : q.difficulty === 'medium' ? 'Trung bình' : 'Dễ'}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+
+                                                    <h5 className="question-card-text">{q.questionText}</h5>
+
+                                                    <div className="question-options-preview">
+                                                        {(q.options || []).map((opt, optIdx) => {
+                                                            const label = ['A', 'B', 'C', 'D'][optIdx];
+                                                            const isCorrect = q.correctAnswer === opt || q.correctAnswer === label;
+                                                            return (
+                                                                <div key={optIdx} className={`q-option-snippet ${isCorrect ? 'is-correct-opt' : ''}`}>
+                                                                    <span className="opt-letter">{label}</span>
+                                                                    <span className="opt-content">{opt}</span>
+                                                                    {isCorrect && <Check size={13} className="opt-check-icon" />}
+                                                                </div>
+                                                            );
+                                                        })}
+                                                    </div>
+
+                                                    {q.explanation && (
+                                                        <div className="question-explanation-snippet">
+                                                            <Lightbulb size={14} />
+                                                            <span><strong>Giải thích:</strong> {q.explanation}</span>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
                 </div>
             </main>
 
@@ -760,6 +1317,29 @@ const StudioPage = () => {
                                     </div>
                                 </div>
                             )}
+
+                            <div className="form-group-field">
+                                <div className="label-with-ai-action">
+                                    <label htmlFor="edit-q-explanation">Lời giải thích đáp án</label>
+                                    <button
+                                        type="button"
+                                        className="btn-inline-ai-explain"
+                                        disabled={isGeneratingModalExplanation}
+                                        onClick={() => handleGenerateModalExplanation('edit')}
+                                    >
+                                        {isGeneratingModalExplanation ? <Loader2 size={13} className="spin-icon" /> : <Sparkles size={13} />}
+                                        <span>{isGeneratingModalExplanation ? 'Đang sinh...' : 'Tạo lời giải AI'}</span>
+                                    </button>
+                                </div>
+                                <textarea
+                                    id="edit-q-explanation"
+                                    className="studio-textarea"
+                                    placeholder="Lời giải thích cho học sinh..."
+                                    value={editingQuestionData.explanation || ''}
+                                    onChange={(e) => setEditingQuestionData({ ...editingQuestionData, explanation: e.target.value })}
+                                    style={{ minHeight: '70px' }}
+                                />
+                            </div>
 
                             <div className="studio-modal-actions">
                                 <button type="button" className="btn-modal-cancel" onClick={handleCloseCreateSetModal}>
@@ -898,6 +1478,29 @@ const StudioPage = () => {
                                 </select>
                             </div>
 
+                            <div className="form-group-field">
+                                <div className="label-with-ai-action">
+                                    <label htmlFor="create-q-explanation">Lời giải thích đáp án (Tùy chọn)</label>
+                                    <button
+                                        type="button"
+                                        className="btn-inline-ai-explain"
+                                        disabled={isGeneratingModalExplanation}
+                                        onClick={() => handleGenerateModalExplanation('create')}
+                                    >
+                                        {isGeneratingModalExplanation ? <Loader2 size={13} className="spin-icon" /> : <Sparkles size={13} />}
+                                        <span>{isGeneratingModalExplanation ? 'Đang sinh...' : 'Tạo lời giải AI'}</span>
+                                    </button>
+                                </div>
+                                <textarea
+                                    id="create-q-explanation"
+                                    className="studio-textarea"
+                                    placeholder="Nhập lời giải thích hoặc bấm 'Tạo lời giải AI' để hệ thống tự động viết..."
+                                    value={formData.explanation || ''}
+                                    onChange={(e) => setFormData({ ...formData, explanation: e.target.value })}
+                                    style={{ minHeight: '70px' }}
+                                />
+                            </div>
+
                             {mySets.length > 0 && (
                                 <div className="form-group-field">
                                     <label htmlFor="create-q-set">Gán ngay vào bộ đề (Tùy chọn)</label>
@@ -914,6 +1517,29 @@ const StudioPage = () => {
                                     </select>
                                 </div>
                             )}
+
+                            <div className="form-group-field">
+                                <div className="label-with-ai-action">
+                                    <label htmlFor="edit-q-explanation">Lời giải thích đáp án</label>
+                                    <button
+                                        type="button"
+                                        className="btn-inline-ai-explain"
+                                        disabled={isGeneratingModalExplanation}
+                                        onClick={() => handleGenerateModalExplanation('edit')}
+                                    >
+                                        {isGeneratingModalExplanation ? <Loader2 size={13} className="spin-icon" /> : <Sparkles size={13} />}
+                                        <span>{isGeneratingModalExplanation ? 'Đang sinh...' : 'Tạo lời giải AI'}</span>
+                                    </button>
+                                </div>
+                                <textarea
+                                    id="edit-q-explanation"
+                                    className="studio-textarea"
+                                    placeholder="Lời giải thích cho học sinh..."
+                                    value={editingQuestionData.explanation || ''}
+                                    onChange={(e) => setEditingQuestionData({ ...editingQuestionData, explanation: e.target.value })}
+                                    style={{ minHeight: '70px' }}
+                                />
+                            </div>
 
                             <div className="studio-modal-actions">
                                 <button type="button" className="btn-modal-cancel" onClick={handleCloseCreateQuestionModal}>
@@ -1045,6 +1671,29 @@ const StudioPage = () => {
                                     <option value="Tin học">Tin học</option>
                                     <option value="Khác">Khác</option>
                                 </select>
+                            </div>
+
+                            <div className="form-group-field">
+                                <div className="label-with-ai-action">
+                                    <label htmlFor="edit-q-explanation">Lời giải thích đáp án</label>
+                                    <button
+                                        type="button"
+                                        className="btn-inline-ai-explain"
+                                        disabled={isGeneratingModalExplanation}
+                                        onClick={() => handleGenerateModalExplanation('edit')}
+                                    >
+                                        {isGeneratingModalExplanation ? <Loader2 size={13} className="spin-icon" /> : <Sparkles size={13} />}
+                                        <span>{isGeneratingModalExplanation ? 'Đang sinh...' : 'Tạo lời giải AI'}</span>
+                                    </button>
+                                </div>
+                                <textarea
+                                    id="edit-q-explanation"
+                                    className="studio-textarea"
+                                    placeholder="Lời giải thích cho học sinh..."
+                                    value={editingQuestionData.explanation || ''}
+                                    onChange={(e) => setEditingQuestionData({ ...editingQuestionData, explanation: e.target.value })}
+                                    style={{ minHeight: '70px' }}
+                                />
                             </div>
 
                             <div className="studio-modal-actions">

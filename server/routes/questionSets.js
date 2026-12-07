@@ -432,7 +432,7 @@ router.post('/:setId/questions', verifyToken, async (req, res) => {
             return res.status(403).json("Bạn không có quyền thêm câu hỏi vào bộ này!");
         }
 
-        const { questionText, options, correctAnswer, difficulty, topic } = req.body;
+        const { questionText, options, correctAnswer, explanation, difficulty, topic } = req.body;
         if (!questionText || !options || !correctAnswer) {
             return res.status(400).json("Vui lòng nhập đầy đủ nội dung câu hỏi, 4 phương án và đáp án đúng!");
         }
@@ -441,6 +441,7 @@ router.post('/:setId/questions', verifyToken, async (req, res) => {
             questionText: String(questionText).trim(),
             options: Array.isArray(options) ? options : [options.A, options.B, options.C, options.D],
             correctAnswer: String(correctAnswer).trim(),
+            explanation: explanation ? String(explanation).trim() : '',
             difficulty: difficulty || 'easy',
             topic: topic || qSet.topic || 'Khác',
             owner: req.user.id
@@ -480,6 +481,7 @@ router.post('/:id/copy', verifyToken, async (req, res) => {
                 questionText: q.questionText,
                 options: [...q.options],
                 correctAnswer: q.correctAnswer,
+                explanation: q.explanation || '',
                 difficulty: q.difficulty,
                 topic: q.topic,
                 owner: req.user.id

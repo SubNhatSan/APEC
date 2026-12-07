@@ -121,6 +121,12 @@ export const LibraryPageLogic = () => {
     const [schoolMemberships, setSchoolMemberships] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
 
+    // AI Smart Search (SLM Qwen2.5-7B-Instruct Gateway)
+    const [isAiSearching, setIsAiSearching] = useState(false);
+    const [aiSearchResults, setAiSearchResults] = useState(null);
+    const [aiSearchMeta, setAiSearchMeta] = useState(null);
+    const [aiSearchError, setAiSearchError] = useState('');
+
     // Đồng bộ URL params nếu có
     useEffect(() => {
         const params = new URLSearchParams(location.search);
@@ -202,7 +208,8 @@ export const LibraryPageLogic = () => {
         authorFilter.trim() !== "" ||
         activeCategory !== "Tất cả" ||
         typeFilter !== "all" ||
-        sortStat !== "newest"
+        sortStat !== "newest" ||
+        aiSearchResults !== null
     );
 
     // Đếm số lượng bộ lọc đang kích hoạt (để hiển thị badge trên nút Filter)
@@ -249,7 +256,43 @@ export const LibraryPageLogic = () => {
         setAuthorFilter("");
         setTypeFilter("all");
         setSortStat("newest");
+        setAiSearchResults(null);
+        setAiSearchMeta(null);
+        setAiSearchError("");
         sessionStorage.removeItem(SESSION_STORAGE_KEY);
+    };
+
+    const handleClearAiSearch = () => {
+        setAiSearchResults(null);
+        setAiSearchMeta(null);
+        setAiSearchError("");
+    };
+
+    const handleAiSearch = async (customQuery) => {
+        const query = String(typeof customQuery === 'string' ? customQuery : searchTerm).trim();
+        if (!query) {
+            toast.warning("Nhập câu hỏi hoặc chủ đề bạn muốn học để AI tìm bộ đề phù hợp.");
+            return;
+        }
+        setIsAiSearching(true);
+        setAiSearchError("");
+        try {
+            const res = await api.post('/api/ai/library-search', { query, limit: 24 });
+            const matchedSets = Array.isArray(res.data?.sets) ? res.data.sets : [];
+            setAiSearchResults(matchedSets);
+            setAiSearchMeta(res.data?.aiMeta || null);
+            if (res.data?.aiMeta?.usedAi) {
+                toast.success(`AI đã gợi ý ${matchedSets.length} bộ đề phù hợp!`);
+            } else {
+                toast.info("AI đang khởi động, hệ thống đã hiển thị kết quả khớp từ khóa.");
+            }
+        } catch (err) {
+            const msg = err.response?.data?.message || "Không thể kết nối trợ lý tìm kiếm AI lúc này.";
+            setAiSearchError(msg);
+            toast.error(msg);
+        } finally {
+            setIsAiSearching(false);
+        }
     };
 
     const canDelete = (ownerId) => {
@@ -419,6 +462,24 @@ export const LibraryPageLogic = () => {
 
     // XỬ LÝ LỌC & SẮP XẾP TOÀN DIỆN
     const filteredSets = useMemo(() => {
+        if (aiSearchResults !== null) {
+            const authorLower = authorFilter.trim().toLowerCase();
+            return aiSearchResults.filter(set => {
+                const authorInfo = getAuthorInfo(set, currentUser);
+                const authorName = (authorInfo.name || '').toLowerCase();
+                if (authorLower && !authorName.includes(authorLower)) return false;
+                const matchesCategory =
+                    activeCategory === "Tất cả" ||
+                    activeCategory === "Phổ biến" ||
+                    (set.topic && set.topic.toLowerCase().includes(activeCategory.toLowerCase()));
+                if (!matchesCategory) return false;
+                if (typeFilter === 'weekly' && !set.isWeekly) return false;
+                if (typeFilter === 'default' && (!set.isDefault || set.isWeekly)) return false;
+                if (typeFilter === 'user' && (set.isDefault || set.isWeekly)) return false;
+                return true;
+            });
+        }
+
         const searchLower = searchTerm.trim().toLowerCase();
         const authorLower = authorFilter.trim().toLowerCase();
 
@@ -491,7 +552,7 @@ export const LibraryPageLogic = () => {
         });
 
         return result;
-    }, [combinedSets, searchTerm, authorFilter, activeCategory, typeFilter, sortStat, currentUser]);
+    }, [combinedSets, aiSearchResults, searchTerm, authorFilter, activeCategory, typeFilter, sortStat, currentUser]);
 
     const schoolActionLabel = schoolMemberships.length > 0 ? 'Trường của tôi' : 'Tham gia trường';
 
@@ -542,6 +603,13 @@ export const LibraryPageLogic = () => {
         reportReasonsList,
         handleOpenReportModal,
         handleCloseReportModal,
-        handleSubmitReport
+        handleSubmitReport,
+        // AI Smart Search
+        isAiSearching,
+        aiSearchResults,
+        aiSearchMeta,
+        aiSearchError,
+        handleAiSearch,
+        handleClearAiSearch
     };
 };

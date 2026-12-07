@@ -25,6 +25,7 @@ export const StudioPageLogic = () => {
         correctAnswer: 'A', 
         difficulty: 'easy', 
         topic: 'Toán', 
+        explanation: '',
         setId: ''
     });
   
@@ -40,7 +41,49 @@ export const StudioPageLogic = () => {
     const [teacherClasses, setTeacherClasses] = useState([]);
     const [savedSetsData, setSavedSetsData] = useState([]);
     const [schoolMemberships, setSchoolMemberships] = useState([]);
-    const [activeTab, setActiveTab] = useState('sets'); // 'sets' | 'questions' | 'saved'
+    const [activeTab, setActiveTab] = useState('sets'); // 'sets' | 'questions' | 'saved' | 'ai'
+
+    // =========================================================================
+    // AI ASSISTANT STATE (SLM Qwen2.5-7B-Instruct & VLM Qwen2-VL-7B-Instruct)
+    // =========================================================================
+    const [aiSubTab, setAiSubTab] = useState('similar'); // 'explain' | 'similar' | 'vision'
+    const [aiGatewayStatus, setAiGatewayStatus] = useState(null);
+    const [isCheckingAiStatus, setIsCheckingAiStatus] = useState(false);
+    const [isAiBusy, setIsAiBusy] = useState(false);
+    const [aiBusyMessage, setAiBusyMessage] = useState('');
+
+    // 1. Auto-explain state (for Studio AI tab + inline in Create/Edit modals)
+    const [aiExplainTargetId, setAiExplainTargetId] = useState('');
+    const [aiExplainResult, setAiExplainResult] = useState(null);
+    const [isGeneratingModalExplanation, setIsGeneratingModalExplanation] = useState(false);
+
+    // 2. Generate similar questions state
+    const [aiSimilarForm, setAiSimilarForm] = useState({
+        seedQuestionId: '',
+        questionText: '',
+        topic: 'Toán',
+        difficulty: 'medium',
+        count: 3
+    });
+
+    // 3. Vision (Image -> Questions) state
+    const [aiVisionForm, setAiVisionForm] = useState({
+        imageDataUrl: '',
+        imageName: '',
+        mimeType: '',
+        topic: '',
+        difficulty: 'medium',
+        count: 3,
+        instructions: ''
+    });
+    const [aiVisionSummary, setAiVisionSummary] = useState('');
+
+    // Shared generated questions preview & save state
+    const [aiGeneratedQuestions, setAiGeneratedQuestions] = useState([]);
+    const [aiSelectedIndexes, setAiSelectedIndexes] = useState([]);
+    const [aiTargetSetId, setAiTargetSetId] = useState('');
+    const [aiLastModelUsed, setAiLastModelUsed] = useState('');
+    const [isSavingAiQuestions, setIsSavingAiQuestions] = useState(false);
 
     // Modals cho Sáng tạo gọn gàng
     const [isCreateSetModalOpen, setIsCreateSetModalOpen] = useState(false);
@@ -59,7 +102,8 @@ export const StudioPageLogic = () => {
         optionD: '',
         correctAnswer: 'A',
         difficulty: 'easy',
-        topic: 'Toán'
+        topic: 'Toán',
+        explanation: ''
     });
 
     useEffect(() => {
@@ -71,6 +115,7 @@ export const StudioPageLogic = () => {
         fetchQuestions();
         fetchMySets();
         fetchSavedSets();
+        fetchAiStatus();
         if (currentUser.role === 'teacher') fetchTeacherClasses();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [navigate]);
@@ -86,6 +131,18 @@ export const StudioPageLogic = () => {
         }).catch(() => {});
         return () => { isActive = false; };
     }, [currentUser]);
+
+    const fetchAiStatus = async () => {
+        setIsCheckingAiStatus(true);
+        try {
+            const res = await api.get('/api/ai/status');
+            setAiGatewayStatus(res.data || null);
+        } catch {
+            setAiGatewayStatus({ available: false, status: 'offline', mode: 'unknown' });
+        } finally {
+            setIsCheckingAiStatus(false);
+        }
+    };
 
     const fetchQuestions = async () => {
         try {
@@ -209,6 +266,7 @@ export const StudioPageLogic = () => {
             correctAnswer: 'A', 
             difficulty: 'easy', 
             topic: 'Toán', 
+            explanation: '',
             setId: '' 
         });
         setIsCreateQuestionModalOpen(true);
@@ -233,6 +291,7 @@ export const StudioPageLogic = () => {
                 questionText: formData.questionText.trim(),
                 options: [formData.optionA.trim(), formData.optionB.trim(), formData.optionC.trim(), formData.optionD.trim()],
                 correctAnswer: getCorrectText(formData.correctAnswer).trim(), 
+                explanation: (formData.explanation || '').trim(),
                 difficulty: formData.difficulty,
                 topic: formData.topic || 'Khác',
                 owner: currentUser._id
@@ -254,7 +313,7 @@ export const StudioPageLogic = () => {
             toast.success("Đã lưu câu hỏi vào ngân hàng thành công!");
             fetchQuestions(); 
             setIsCreateQuestionModalOpen(false);
-            setFormData({ questionText: '', optionA: '', optionB: '', optionC: '', optionD: '', correctAnswer: 'A', difficulty: 'easy', topic: 'Toán', setId: '' });
+            setFormData({ questionText: '', optionA: '', optionB: '', optionC: '', optionD: '', correctAnswer: 'A', difficulty: 'easy', topic: 'Toán', explanation: '', setId: '' });
         } catch (err) {
             const errorMsg = err.response?.data?.message || err.response?.data || err.message;
             toast.error("Server từ chối: " + (typeof errorMsg === 'object' ? JSON.stringify(errorMsg) : errorMsg));
@@ -284,7 +343,8 @@ export const StudioPageLogic = () => {
             optionD: optD,
             correctAnswer: cAns,
             difficulty: q.difficulty || 'easy',
-            topic: q.topic || 'Toán'
+            topic: q.topic || 'Toán',
+            explanation: q.explanation || ''
         });
         setIsEditQuestionModalOpen(true);
     };
@@ -313,6 +373,7 @@ export const StudioPageLogic = () => {
                     editingQuestionData.optionD.trim()
                 ],
                 correctAnswer: getCorrectText(editingQuestionData.correctAnswer).trim(),
+                explanation: (editingQuestionData.explanation || '').trim(),
                 difficulty: editingQuestionData.difficulty,
                 topic: editingQuestionData.topic || 'Khác'
             };
@@ -471,6 +532,309 @@ export const StudioPageLogic = () => {
         }
     };
 
+    // =========================================================================
+    // AI STUDIO HANDLERS
+    // =========================================================================
+    const handleGenerateModalExplanation = async (mode = 'create') => {
+        const src = mode === 'edit' ? editingQuestionData : formData;
+        const options = [src.optionA, src.optionB, src.optionC, src.optionD].map(o => String(o || '').trim());
+        const mapLetter = { A: options[0], B: options[1], C: options[2], D: options[3] };
+        const correctText = mapLetter[src.correctAnswer] || options[0];
+
+        if (!src.questionText.trim() || options.some(o => !o)) {
+            toast.warning("Vui lòng nhập nội dung câu hỏi và đủ 4 đáp án trước khi tạo lời giải AI.");
+            return;
+        }
+
+        setIsGeneratingModalExplanation(true);
+        try {
+            const res = await api.post('/api/ai/explain-question', {
+                questionText: src.questionText.trim(),
+                options,
+                correctAnswer: correctText,
+                topic: src.topic
+            }, {
+                headers: { token: currentUser.accessToken }
+            });
+            const generated = res.data?.explanation || '';
+            if (mode === 'edit') {
+                setEditingQuestionData(prev => ({ ...prev, explanation: generated }));
+            } else {
+                setFormData(prev => ({ ...prev, explanation: generated }));
+            }
+            toast.success("AI đã tạo lời giải thích tự động!");
+        } catch (err) {
+            const msg = typeof err.response?.data === 'string'
+                ? err.response.data
+                : (err.response?.data?.message || "Không thể sinh lời giải từ AI lúc này.");
+            toast.error(msg);
+        } finally {
+            setIsGeneratingModalExplanation(false);
+        }
+    };
+
+    const handleExplainExistingQuestion = async () => {
+        const target = questions.find(q => String(q._id) === String(aiExplainTargetId));
+        if (!target) {
+            toast.warning("Vui lòng chọn một câu hỏi trong kho để AI tạo lời giải.");
+            return;
+        }
+        setIsAiBusy(true);
+        setAiBusyMessage('Qwen2.5-7B-Instruct đang phân tích câu hỏi và viết lời giải thích...');
+        setAiExplainResult(null);
+        try {
+            const res = await api.post('/api/ai/explain-question', {
+                questionText: target.questionText,
+                options: target.options || [],
+                correctAnswer: target.correctAnswer,
+                topic: target.topic
+            }, {
+                headers: { token: currentUser.accessToken }
+            });
+            setAiExplainResult({ ...res.data, questionId: target._id });
+            setAiLastModelUsed(res.data?.model || '');
+            toast.success("Đã sinh lời giải tự động!");
+            fetchAiStatus();
+        } catch (err) {
+            const msg = typeof err.response?.data === 'string'
+                ? err.response.data
+                : (err.response?.data?.message || "Không thể sinh lời giải từ AI.");
+            toast.error(msg);
+        } finally {
+            setIsAiBusy(false);
+            setAiBusyMessage('');
+        }
+    };
+
+    const handleSaveAiExplanationToQuestion = async () => {
+        if (!aiExplainResult?.questionId || !aiExplainResult?.explanation) return;
+        try {
+            const res = await api.put(`/api/questions/${aiExplainResult.questionId}`, {
+                explanation: aiExplainResult.explanation
+            }, {
+                headers: { token: currentUser.accessToken }
+            });
+            setQuestions(prev => prev.map(q => q._id === aiExplainResult.questionId ? res.data : q));
+            toast.success("Đã lưu lời giải thích vào câu hỏi!");
+        } catch (err) {
+            toast.error("Lỗi khi lưu lời giải vào câu hỏi.");
+        }
+    };
+
+    const handleSelectSimilarSeed = (questionId) => {
+        const found = questions.find(q => String(q._id) === String(questionId));
+        if (!found) {
+            setAiSimilarForm(prev => ({ ...prev, seedQuestionId: '' }));
+            return;
+        }
+        setAiSimilarForm(prev => ({
+            ...prev,
+            seedQuestionId: found._id,
+            questionText: found.questionText || '',
+            topic: found.topic || 'Toán',
+            difficulty: found.difficulty || 'medium'
+        }));
+    };
+
+    const handleQuickSimilarFromCard = (q) => {
+        setAiSimilarForm({
+            seedQuestionId: q._id,
+            questionText: q.questionText || '',
+            topic: q.topic || 'Toán',
+            difficulty: q.difficulty || 'medium',
+            count: 3
+        });
+        setAiSubTab('similar');
+        setActiveTab('ai');
+    };
+
+    const handleGenerateSimilarQuestions = async (e) => {
+        if (e) e.preventDefault();
+        if (!aiSimilarForm.questionText.trim()) {
+            toast.warning("Vui lòng nhập câu hỏi gốc hoặc chọn từ kho câu hỏi.");
+            return;
+        }
+        const seedObj = questions.find(q => String(q._id) === String(aiSimilarForm.seedQuestionId));
+        setIsAiBusy(true);
+        setAiBusyMessage('Qwen2.5-7B-Instruct đang tạo các câu hỏi trắc nghiệm tương tự...');
+        setAiVisionSummary('');
+        try {
+            const res = await api.post('/api/ai/generate-similar', {
+                questionText: aiSimilarForm.questionText.trim(),
+                options: seedObj?.options || [],
+                correctAnswer: seedObj?.correctAnswer || '',
+                topic: aiSimilarForm.topic,
+                difficulty: aiSimilarForm.difficulty,
+                count: Number(aiSimilarForm.count) || 3
+            }, {
+                headers: { token: currentUser.accessToken }
+            });
+            const generated = Array.isArray(res.data?.questions) ? res.data.questions : [];
+            setAiGeneratedQuestions(generated);
+            setAiSelectedIndexes(generated.map((_, idx) => idx));
+            setAiLastModelUsed(res.data?.model || '');
+            toast.success(`AI đã sinh ${generated.length} câu hỏi tương tự!`);
+            fetchAiStatus();
+        } catch (err) {
+            const msg = typeof err.response?.data === 'string'
+                ? err.response.data
+                : (err.response?.data?.message || "Không thể sinh câu hỏi tương tự lúc này.");
+            toast.error(msg);
+        } finally {
+            setIsAiBusy(false);
+            setAiBusyMessage('');
+        }
+    };
+
+    const handleVisionImageChange = (file) => {
+        if (!file) return;
+        const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+        if (!allowed.includes(file.type)) {
+            toast.warning("Chỉ hỗ trợ ảnh định dạng JPG, PNG hoặc WEBP.");
+            return;
+        }
+        if (file.size > 6 * 1024 * 1024) {
+            toast.warning("Ảnh vượt quá 6MB. Vui lòng chọn ảnh nhỏ hơn.");
+            return;
+        }
+
+        // Resize ảnh về tối đa 672px để giảm mạnh số vision token cho Qwen2-VL (tăng tốc 4x-8x trên CPU)
+        const reader = new FileReader();
+        reader.onload = () => {
+            const rawDataUrl = String(reader.result || '');
+            const img = new Image();
+            img.onload = () => {
+                const MAX_DIM = 672;
+                let { width, height } = img;
+                if (width > MAX_DIM || height > MAX_DIM) {
+                    const ratio = Math.min(MAX_DIM / width, MAX_DIM / height);
+                    width = Math.round(width * ratio);
+                    height = Math.round(height * ratio);
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+                ctx.drawImage(img, 0, 0, width, height);
+                const optimizedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                setAiVisionForm(prev => ({
+                    ...prev,
+                    imageDataUrl: optimizedDataUrl,
+                    imageName: file.name,
+                    mimeType: 'image/jpeg'
+                }));
+            };
+            img.onerror = () => {
+                setAiVisionForm(prev => ({
+                    ...prev,
+                    imageDataUrl: rawDataUrl,
+                    imageName: file.name,
+                    mimeType: file.type
+                }));
+            };
+            img.src = rawDataUrl;
+        };
+        reader.readAsDataURL(file);
+    };
+
+    const handleClearVisionImage = () => {
+        setAiVisionForm(prev => ({ ...prev, imageDataUrl: '', imageName: '', mimeType: '' }));
+        setAiVisionSummary('');
+    };
+
+    const handleGenerateVisionQuestions = async (e) => {
+        if (e) e.preventDefault();
+        if (!aiVisionForm.imageDataUrl) {
+            toast.warning("Vui lòng tải lên một hình ảnh tài liệu/bài tập trước.");
+            return;
+        }
+        setIsAiBusy(true);
+        setAiBusyMessage('Đang chuyển sang mô hình VLM Qwen2-VL-7B-Instruct (tự động giải phóng Text model) để phân tích ảnh...');
+        try {
+            const res = await api.post('/api/ai/vision-questions', {
+                imageBase64: aiVisionForm.imageDataUrl,
+                mimeType: aiVisionForm.mimeType,
+                topic: aiVisionForm.topic,
+                difficulty: aiVisionForm.difficulty,
+                count: Number(aiVisionForm.count) || 3,
+                instructions: aiVisionForm.instructions
+            }, {
+                headers: { token: currentUser.accessToken }
+            });
+            const generated = Array.isArray(res.data?.questions) ? res.data.questions : [];
+            setAiVisionSummary(res.data?.imageSummary || '');
+            setAiGeneratedQuestions(generated);
+            setAiSelectedIndexes(generated.map((_, idx) => idx));
+            setAiLastModelUsed(res.data?.model || '');
+            toast.success(`VLM đã tạo ${generated.length} câu hỏi kèm lời giải từ hình ảnh!`);
+            fetchAiStatus();
+        } catch (err) {
+            const msg = typeof err.response?.data === 'string'
+                ? err.response.data
+                : (err.response?.data?.message || "Không thể phân tích hình ảnh lúc này.");
+            toast.error(msg);
+        } finally {
+            setIsAiBusy(false);
+            setAiBusyMessage('');
+        }
+    };
+
+    const handleToggleSelectAiQuestion = (index) => {
+        setAiSelectedIndexes(prev =>
+            prev.includes(index) ? prev.filter(i => i !== index) : [...prev, index]
+        );
+    };
+
+    const handleSaveSelectedAiQuestions = async () => {
+        const chosen = aiGeneratedQuestions.filter((_, idx) => aiSelectedIndexes.includes(idx));
+        if (chosen.length === 0) {
+            toast.warning("Hãy chọn ít nhất 1 câu hỏi để lưu.");
+            return;
+        }
+        setIsSavingAiQuestions(true);
+        try {
+            const savedIds = [];
+            for (const q of chosen) {
+                const res = await api.post('/api/questions', {
+                    questionText: q.questionText,
+                    options: q.options,
+                    correctAnswer: q.correctAnswer,
+                    explanation: q.explanation || '',
+                    difficulty: q.difficulty || 'medium',
+                    topic: q.topic || 'Khác',
+                    owner: currentUser._id
+                }, {
+                    headers: { token: currentUser.accessToken }
+                });
+                if (res.data?._id) savedIds.push(res.data._id);
+            }
+
+            if (aiTargetSetId && savedIds.length > 0) {
+                await api.put(`/api/sets/${aiTargetSetId}/add-questions`, {
+                    questionIds: savedIds
+                }, {
+                    headers: { token: currentUser.accessToken }
+                });
+                fetchMySets();
+            }
+
+            await fetchQuestions();
+            toast.success(
+                aiTargetSetId
+                    ? `Đã lưu ${savedIds.length} câu hỏi AI vào ngân hàng và thêm vào bộ đề!`
+                    : `Đã lưu ${savedIds.length} câu hỏi AI vào ngân hàng câu hỏi!`
+            );
+            setAiGeneratedQuestions([]);
+            setAiSelectedIndexes([]);
+        } catch (err) {
+            toast.error(err.response?.data?.message || "Lỗi khi lưu câu hỏi AI vào hệ thống.");
+        } finally {
+            setIsSavingAiQuestions(false);
+        }
+    };
+
     const handleLogout = () => {
         localStorage.removeItem('user');
         setCurrentUser(null);
@@ -519,6 +883,40 @@ export const StudioPageLogic = () => {
         handleExport,
         handleLogout,
         handleToggleAnonymous,
-        handleTogglePrivacy
+        handleTogglePrivacy,
+        // AI Studio state & handlers
+        aiSubTab,
+        setAiSubTab,
+        aiGatewayStatus,
+        isCheckingAiStatus,
+        fetchAiStatus,
+        isAiBusy,
+        aiBusyMessage,
+        aiExplainTargetId,
+        setAiExplainTargetId,
+        aiExplainResult,
+        isGeneratingModalExplanation,
+        handleGenerateModalExplanation,
+        handleExplainExistingQuestion,
+        handleSaveAiExplanationToQuestion,
+        aiSimilarForm,
+        setAiSimilarForm,
+        handleSelectSimilarSeed,
+        handleQuickSimilarFromCard,
+        handleGenerateSimilarQuestions,
+        aiVisionForm,
+        setAiVisionForm,
+        aiVisionSummary,
+        handleVisionImageChange,
+        handleClearVisionImage,
+        handleGenerateVisionQuestions,
+        aiGeneratedQuestions,
+        aiSelectedIndexes,
+        handleToggleSelectAiQuestion,
+        aiTargetSetId,
+        setAiTargetSetId,
+        aiLastModelUsed,
+        isSavingAiQuestions,
+        handleSaveSelectedAiQuestions
     };
 };

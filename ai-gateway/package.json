@@ -1,0 +1,14 @@
+{
+  "name": "apec-ai-gateway",
+  "version": "1.0.0",
+  "description": "Ollama-backed SLM/VLM AI Gateway for APEC EduGame (Hugging Face Docker Spaces ready)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}
