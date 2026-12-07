@@ -210,3 +210,50 @@ test('AI routes handle library-search (AI + fallback) and protect Studio endpoin
         else process.env.JWT_SECRET = prevSecret;
     }
 });
+
+
+test('aiGatewayClient supports Hugging Face ZeroGPU Gradio SSE protocol', async () => {
+    const mockFetch = async (url) => {
+        if (url.endsWith('/gradio_api/call/explain_question')) {
+            return {
+                ok: true,
+                status: 200,
+                json: async () => ({ event_id: 'evt-999' })
+            };
+        }
+        if (url.endsWith('/gradio_api/call/explain_question/evt-999')) {
+            const payload = JSON.stringify({
+                ok: true,
+                result: {
+                    explanation: 'ZeroGPU giải thích: 2 + 2 = 4.',
+                    keyConcept: 'Phép cộng',
+                    tip: 'Cộng 2 với 2',
+                    model: 'Qwen/Qwen2.5-7B-Instruct'
+                }
+            });
+            return {
+                ok: true,
+                status: 200,
+                text: async () => `event: complete\ndata: ${JSON.stringify([payload])}\n\n`
+            };
+        }
+        throw new Error(`Unexpected URL: ${url}`);
+    };
+
+    const client = createAiGatewayClient(
+        {
+            AI_GATEWAY_MODE: 'zerogpu',
+            AI_GATEWAY_HF_URL: 'https://samnc28-apec-slm.hf.space',
+            AI_GATEWAY_API_KEY: 'my-secret'
+        },
+        { fetchImpl: mockFetch }
+    );
+
+    const res = await client.explainQuestion({
+        questionText: '2 + 2 = ?',
+        options: ['3', '4', '5', '6'],
+        correctAnswer: '4'
+    });
+    assert.equal(res.explanation, 'ZeroGPU giải thích: 2 + 2 = 4.');
+    assert.equal(res.model, 'Qwen/Qwen2.5-7B-Instruct');
+});
