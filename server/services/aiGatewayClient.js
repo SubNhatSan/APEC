@@ -75,8 +75,8 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function parseGradioSseResponse(sseText) {
     const blocks = String(sseText || '').split(/\r?\n\r?\n/);
-    let lastEvent = '';
-    let lastData = '';
+    let completeData = '';
+    let errorData = '';
 
     for (const block of blocks) {
         const lines = block.split(/\r?\n/);
@@ -86,16 +86,21 @@ function parseGradioSseResponse(sseText) {
             if (line.startsWith('event:')) eventName = line.slice(6).trim();
             else if (line.startsWith('data:')) dataLines.push(line.slice(5).trim());
         }
-        if (eventName) lastEvent = eventName;
-        if (dataLines.length) lastData = dataLines.join('\n');
+        if (eventName === 'complete' && dataLines.length) {
+            completeData = dataLines.join('\n');
+        } else if (eventName === 'error') {
+            errorData = dataLines.join('\n') || 'Unknown error';
+        }
     }
 
-    if (lastEvent === 'error') {
+    if (errorData && !completeData) {
         throw new AiGatewayClientError(
-            `Hugging Face ZeroGPU báo lỗi xử lý: ${lastData || 'Unknown error'}`,
+            `Hugging Face ZeroGPU báo lỗi xử lý: ${errorData}`,
             { statusCode: 502, code: 'ZEROGPU_INFERENCE_ERROR' }
         );
     }
+
+    const lastData = completeData;
 
     if (!lastData) {
         throw new AiGatewayClientError('Không nhận được dữ liệu phản hồi từ Hugging Face ZeroGPU.', {

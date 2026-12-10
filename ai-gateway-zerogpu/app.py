@@ -15,10 +15,12 @@ import json
 import re
 import threading
 import time
+import traceback
 from typing import Any, Dict, List, Optional
 
 import gradio as gr
 import torch
+from huggingface_hub import snapshot_download
 from PIL import Image
 from transformers import (
     AutoModelForCausalLM,
@@ -39,6 +41,7 @@ ALLOWED_TOPICS = [
 ALLOWED_DIFFICULTIES = {"easy", "medium", "hard"}
 
 _model_lock = threading.Lock()
+_downloaded_models: set = set()
 _state: Dict[str, Any] = {
     "role": None,        # "text" | "vision" | None
     "model_id": None,
@@ -53,6 +56,17 @@ def _verify_api_key(provided: str) -> None:
         return
     if not provided or not hmac.compare_digest(str(provided).strip(), API_KEY):
         raise ValueError("UNAUTHORIZED: API key của AI Gateway không hợp lệ hoặc bị thiếu.")
+
+
+def _prefetch_model_on_cpu(role: str) -> str:
+    """Download model weights to /tmp on CPU BEFORE entering @spaces.GPU to avoid GPU timeout."""
+    target_id = VISION_MODEL_ID if role == "vision" else TEXT_MODEL_ID
+    if target_id not in _downloaded_models:
+        print(f"[APEC-AI] Prefetching {target_id} on CPU...", flush=True)
+        snapshot_download(repo_id=target_id)
+        _downloaded_models.add(target_id)
+        print(f"[APEC-AI] Prefetch complete: {target_id}", flush=True)
+    return target_id
 
 
 def _quant_config() -> BitsAndBytesConfig:
@@ -88,6 +102,7 @@ def _ensure_model(role: str) -> None:
     if _state["role"] == role and _state["model"] is not None:
         return
 
+    print(f"[APEC-AI] Switching GPU model -> {target_id}", flush=True)
     _unload_current_model()
     qconfig = _quant_config()
 
@@ -186,7 +201,8 @@ def _normalize_question(raw: Any, fallback_topic: str = "Khác", fallback_diff: 
     }
 
 
-def _generate_text_json(system: str, user: str, max_new_tokens: int = 512, temperature: float = 0.2) -> Dict[str, Any]:
+@spaces.GPU(duration=120)
+def _generate_text_json_gpu(system: str, user: str, max_new_tokens: int = 512, temperature: float = 0.2) -> Dict[str, Any]:
     with _model_lock:
         started = time.time()
         _ensure_model("text")
@@ -228,7 +244,8 @@ def _decode_base64_image(image_base64: str) -> Image.Image:
     return img
 
 
-def _generate_vision_json(system: str, user: str, image_base64: str, max_new_tokens: int = 768) -> Dict[str, Any]:
+@spaces.GPU(duration=120)
+def _generate_vision_json_gpu(system: str, user: str, image_base64: str, max_new_tokens: int = 768) -> Dict[str, Any]:
     with _model_lock:
         started = time.time()
         img = _decode_base64_image(image_base64)
@@ -272,6 +289,7 @@ def _ok(payload: Dict[str, Any]) -> str:
 
 
 def _err(exc: Exception) -> str:
+    traceback.print_exc()
     msg = str(exc)
     code = "AI_GATEWAY_ERROR"
     status = 500
@@ -285,7 +303,6 @@ def _err(exc: Exception) -> str:
     return json.dumps({"ok": False, "statusCode": status, "code": code, "message": msg}, ensure_ascii=False)
 
 
-@spaces.GPU(duration=60)
 def api_search_sets(api_key: str, payload_json: str) -> str:
     try:
         _verify_api_key(api_key)
@@ -314,7 +331,8 @@ def api_search_sets(api_key: str, payload_json: str) -> str:
             'Trả về JSON: {"normalizedIntent":"ngắn gọn","detectedTopics":["tối đa 2 môn"],"keywords":["3-5 từ khóa"],"difficulty":"easy|medium|hard|any","rankedSetIds":["id phù hợp nhất"],"summary":"1 câu gợi ý ngắn tiếng Việt"}',
         ])
 
-        out = _generate_text_json(system, user, max_new_tokens=256, temperature=0.15)
+        _prefetch_model_on_cpu("text")
+        out = _generate_text_json_gpu(system, user, max_new_tokens=256, temperature=0.15)
         data = out["data"]
         ranked = [str(i) for i in (data.get("rankedSetIds") or []) if str(i) in valid_ids]
 
@@ -332,7 +350,6 @@ def api_search_sets(api_key: str, payload_json: str) -> str:
         return _err(exc)
 
 
-@spaces.GPU(duration=60)
 def api_explain_question(api_key: str, payload_json: str) -> str:
     try:
         _verify_api_key(api_key)
@@ -357,7 +374,8 @@ def api_explain_question(api_key: str, payload_json: str) -> str:
             'Trả về JSON: {"explanation":"2-4 câu tiếng Việt giải thích rõ đáp án đúng","keyConcept":"Khái niệm cốt lõi","tip":"1 câu mẹo ghi nhớ"}',
         ])
 
-        out = _generate_text_json(system, user, max_new_tokens=384, temperature=0.25)
+        _prefetch_model_on_cpu("text")
+        out = _generate_text_json_gpu(system, user, max_new_tokens=384, temperature=0.25)
         data = out["data"]
         return _ok({
             "explanation": str(data.get("explanation") or "").strip(),
@@ -370,7 +388,6 @@ def api_explain_question(api_key: str, payload_json: str) -> str:
         return _err(exc)
 
 
-@spaces.GPU(duration=90)
 def api_generate_similar(api_key: str, payload_json: str) -> str:
     try:
         _verify_api_key(api_key)
@@ -399,7 +416,8 @@ def api_generate_similar(api_key: str, payload_json: str) -> str:
             'Trả về JSON: {"questions":[{"questionText":"...","options":["A","B","C","D"],"correctAnswer":"...","difficulty":"easy|medium|hard","topic":"...","explanation":"..."}]}',
         ])
 
-        out = _generate_text_json(system, user, max_new_tokens=900, temperature=0.45)
+        _prefetch_model_on_cpu("text")
+        out = _generate_text_json_gpu(system, user, max_new_tokens=900, temperature=0.45)
         raw_list = out["data"].get("questions") if isinstance(out["data"].get("questions"), list) else []
         questions = [q for q in (_normalize_question(item, topic, difficulty) for item in raw_list) if q][:count]
         if not questions:
@@ -410,7 +428,6 @@ def api_generate_similar(api_key: str, payload_json: str) -> str:
         return _err(exc)
 
 
-@spaces.GPU(duration=90)
 def api_vision_questions(api_key: str, payload_json: str) -> str:
     try:
         _verify_api_key(api_key)
@@ -433,7 +450,8 @@ def api_vision_questions(api_key: str, payload_json: str) -> str:
             'Trả về JSON: {"imageSummary":"tóm tắt 1-2 câu","detectedTopic":"tên môn","questions":[{"questionText":"...","options":["A","B","C","D"],"correctAnswer":"...","difficulty":"easy|medium|hard","topic":"...","explanation":"..."}]}',
         ]))
 
-        out = _generate_vision_json(system, user, image_b64, max_new_tokens=900)
+        _prefetch_model_on_cpu("vision")
+        out = _generate_vision_json_gpu(system, user, image_b64, max_new_tokens=900)
         data = out["data"]
         detected_topic = str(data.get("detectedTopic") or topic or "Khác").strip()
         raw_list = data.get("questions") if isinstance(data.get("questions"), list) else []
@@ -475,4 +493,8 @@ with gr.Blocks(title="APEC EduGame AI Gateway") as demo:
 
 
 if __name__ == "__main__":
-    demo.queue(max_size=12).launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", "7860")))
+    demo.queue(max_size=12).launch(
+        server_name="0.0.0.0",
+        server_port=int(os.environ.get("PORT", "7860")),
+        ssr_mode=False,
+    )
