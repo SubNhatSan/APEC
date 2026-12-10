@@ -1,4 +1,4 @@
-# EasyLearn (APEC EduGame)
+# EasyLearn 
 
 Nền tảng học tập kết hợp trò chơi (EdTech Game) tích hợp Trợ lý AI (SLM/VLM), giúp giáo viên biên soạn ngân hàng câu hỏi, quản lý lớp học/cộng đồng trường và giúp học sinh ôn luyện kiến thức thông qua trò chơi trắc nghiệm tương tác (Solo & Multiplayer).
 
@@ -56,8 +56,8 @@ APECDeploy/
 Clone repository về máy và cài gói cho cả Backend lẫn Frontend:
 
 ```bash
-git clone https://github.com/SubNhatSan/APEC.git
-cd APEC
+git clone https://github.com/SubNhatSan/EASYLearn.git
+cd EASYLearn
 ```
 
 **Cài đặt cho Backend (`server/`):**
